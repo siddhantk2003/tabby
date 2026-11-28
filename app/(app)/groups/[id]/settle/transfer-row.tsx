@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowRight, Check, Smartphone } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { formatPaise, paiseToInput, parseRupees } from "@/lib/money";
-import { upiLink } from "@/lib/settle";
+import { UpiPayButton } from "@/components/upi-pay-button";
 import { recordSettlement } from "./actions";
 
 type Person = { id: string; name: string; upiId: string | null };
@@ -62,12 +62,16 @@ export function TransferRow({
       {iPay && !open && (
         <div className="mt-3 flex flex-wrap gap-2">
           {iPay && to.upiId && (
-            <a
-              href={upiLink({ upiId: to.upiId, name: to.name, amountPaise, note: `tabby: ${groupName}` })}
-              className="flex items-center gap-2 rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-accent-fg"
-            >
-              <Smartphone className="size-4" /> Pay via UPI
-            </a>
+            <UpiPayButton
+              id={`smart:${groupId}:${to.id}:${amountPaise}`}
+              upiId={to.upiId}
+              payeeName={to.name}
+              amountPaise={amountPaise}
+              note={`tabby: ${groupName}`}
+              onMarkPaid={() =>
+                recordSettlement({ groupId, from: from.id, to: to.id, amount: paiseToInput(amountPaise) })
+              }
+            />
           )}
           <button
             type="button"

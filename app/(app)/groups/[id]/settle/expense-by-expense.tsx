@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Smartphone } from "lucide-react";
+import { Check } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { formatPaise } from "@/lib/money";
-import { upiLink, type ShareDebt } from "@/lib/settle";
+import { UpiPayButton } from "@/components/upi-pay-button";
+import type { ShareDebt } from "@/lib/settle";
 import { setSharePaid, setSharesPaid } from "../expenses/actions";
 
 type Person = { id: string; name: string; upiId: string | null };
@@ -149,12 +150,15 @@ function OwePair({
       {toPay.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
           {other.upiId && (
-            <a
-              href={upiLink({ upiId: other.upiId, name: other.name, amountPaise: toPayTotal, note: `tabby: ${groupName}` })}
-              className="flex items-center gap-2 rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-accent-fg"
-            >
-              <Smartphone className="size-4" /> Pay all {formatPaise(toPayTotal)}
-            </a>
+            <UpiPayButton
+              id={`all:${groupId}:${other.id}:${toPay.map((i) => i.expenseId).join(",")}`}
+              upiId={other.upiId}
+              payeeName={other.name}
+              amountPaise={toPayTotal}
+              note={`tabby: ${groupName}`}
+              label={`Pay all ${formatPaise(toPayTotal)}`}
+              onMarkPaid={() => setSharesPaid(groupId, toPay.map((i) => ({ expenseId: i.expenseId, userId: i.from })))}
+            />
           )}
           <button type="button" disabled={pending} onClick={markAll}
             className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm hover:text-accent disabled:opacity-60">
@@ -182,13 +186,15 @@ function ShareLine({ item, other, groupId, payable }: { item: ShareDebt; other: 
         </p>
       </div>
       {payable && other.upiId && (
-        <a
-          href={upiLink({ upiId: other.upiId, name: other.name, amountPaise: item.amountPaise, note: `tabby: ${item.title}` })}
-          aria-label={`Pay ${formatPaise(item.amountPaise)} via UPI for ${item.title}`}
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-accent"
-        >
-          <Smartphone className="size-4" />
-        </a>
+        <UpiPayButton
+          compact
+          id={`share:${item.expenseId}:${item.from}`}
+          upiId={other.upiId}
+          payeeName={other.name}
+          amountPaise={item.amountPaise}
+          note={`tabby: ${item.title}`}
+          onMarkPaid={() => setSharePaid(groupId, item.expenseId, item.from, true)}
+        />
       )}
       {payable && (
         <button type="button" disabled={pending}
