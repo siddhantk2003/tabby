@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+tabby is a Splitwise-style web app for splitting trip and outing expenses among friends.
+Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)**. Read it before starting a feature and keep it updated when decisions change.
+
+## Stack
+- Next.js (App Router) + TypeScript (strict) + Tailwind + shadcn/ui, installable as a PWA
+- Supabase: Postgres, Auth (Google + magic link), Realtime, Storage, RLS
+- Vitest for unit tests. Hosted on Vercel.
+
+## Hard rules
+- **Money is integer paise** (`bigint` in DB, `number` in TS, always whole). Never store or compute rupees as floats. Convert only at the UI edge via `lib/money.ts`. Format with `Intl.NumberFormat('en-IN')`.
+- **INR only.** Do not add currency fields or FX logic.
+- **Every user has an account.** No guest or placeholder members.
+- Splits must always sum exactly to the expense amount. Rounding remainder paise go to members in a deterministic order (`lib/split.ts`).
+- Balances are **derived** (SQL views), never stored.
+- Multi-row writes (expense + splits, settlements) go through **Postgres RPC functions**, never several client inserts.
+- Every table has **RLS** keyed on `group_members`. Never use the service-role key in client code.
+- Deletes are soft (`deleted_at`).
+
+## Conventions
+- Schema changes only via `supabase/migrations/*.sql` (Supabase CLI). Regenerate types into `lib/database.types.ts` after each migration.
+- Server Components read data; Server Actions call RPCs; Client Components handle Realtime and optimistic UI.
+- Supabase clients live in `lib/supabase/{client,server,middleware}.ts`. Data-reading helpers live in `lib/data/`.
+- Realtime: always subscribe via `subscribeAuthed` (`lib/supabase/realtime.ts`). A plain `.channel().subscribe()` can connect as `anon`, and RLS then silently drops every event.
+- RLS changes need a pgTAP test in `supabase/tests/` (act as users via `request.jwt.claims`).
+- Pure logic (`money`, `split`, `settle`) lives in `lib/` with Vitest tests alongside.
+- Mobile-first: sidebar on desktop, bottom tab bar + floating "Add expense" on mobile.
+
+## Design
+Follow the Framer project "tabby" (Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.
+
+## Commands
+Local dev needs Docker running.
+```bash
+supabase start          # local Postgres/Auth/Studio (analytics disabled in config.toml)
+npm run dev             # http://localhost:3000
+npm test                # Vitest
+supabase test db        # pgTAP RLS/RPC tests
+npm run lint && npm run typecheck
+supabase db reset       # re-apply all migrations + seed
+npm run db:types        # regenerate lib/database.types.ts after a migration
+```
+- Local emails (magic links) land in Mailpit: http://127.0.0.1:54324
+- Studio: http://127.0.0.1:54323
+- `.env.local` holds `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `supabase status`. See `.env.example`.
+- Google sign-in locally needs `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` in `supabase/.env`.
