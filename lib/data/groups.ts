@@ -1,0 +1,42 @@
+import { createClient } from "@/lib/supabase/server";
+
+export type GroupSummary = {
+  id: string;
+  name: string;
+  icon: string;
+  memberCount: number;
+  memberNames: string[];
+};
+
+/** Groups the current user belongs to (RLS limits rows), newest first. */
+export async function listMyGroups(): Promise<GroupSummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("groups")
+    .select("id, name, icon, created_at, group_members(profiles(name))")
+    .is("archived_at", null)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  return data.map((g) => {
+    const names = g.group_members.map((m) => m.profiles?.name ?? "?");
+    return { id: g.id, name: g.name, icon: g.icon, memberCount: names.length, memberNames: names };
+  });
+}
+
+export async function getGroup(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("groups")
+    .select(
+      "id, name, icon, invite_code, created_at, group_members(role, joined_at, user_id, profiles(name, avatar_url))",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const members = [...data.group_members].sort((a, b) =>
+    a.role === b.role ? a.joined_at.localeCompare(b.joined_at) : a.role === "owner" ? -1 : 1,
+  );
+  return { ...data, group_members: members };
+}
