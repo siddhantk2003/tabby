@@ -144,7 +144,27 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "group_balances": {
+                  Row: {
+                    "group_id": string,"net_paise": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "_write_splits":
@@ -164,6 +184,14 @@ isOneToOne: false
                            },
 "join_group":
 { Args: { "p_code": string }; Returns: string
+                           },
+"leave_group":
+{ Args: { "p_group": string }; Returns: undefined
+                           },
+"my_balance_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "i_owe": number,"net": number,"owed_to_me": number
+            }[]
                            },
 "preview_invite":
 { Args: { "p_code": string }; Returns: {

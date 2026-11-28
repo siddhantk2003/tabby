@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { initials } from "@/components/avatar";
 import type { GroupSummary } from "@/lib/data/groups";
+import { formatPaise } from "@/lib/money";
 
 export function GroupCard({ group }: { group: GroupSummary }) {
   return (
@@ -16,10 +17,7 @@ export function GroupCard({ group }: { group: GroupSummary }) {
         {group.memberCount} {group.memberCount === 1 ? "friend" : "friends"}
       </p>
       <div className="mt-4 flex items-end justify-between border-t border-line pt-4">
-        <div>
-          <p className="text-xs text-muted">balance</p>
-          <p className="text-sm font-semibold text-muted">settled up</p>
-        </div>
+        <GroupNet net={group.myNet} />
         <span className="rounded-lg bg-surface-2 px-2 py-1 text-[10px] tracking-widest text-muted">
           {group.memberNames.slice(0, 4).map((n) => initials(n)[0]).join(" ")}
         </span>
@@ -48,6 +46,25 @@ export function GroupGrid({ groups }: { groups: GroupSummary[] }) {
       {groups.map((g) => (
         <GroupCard key={g.id} group={g} />
       ))}
+    </div>
+  );
+}
+
+function GroupNet({ net }: { net: number }) {
+  if (net === 0) {
+    return (
+      <div>
+        <p className="text-xs text-muted">balance</p>
+        <p className="text-sm font-semibold text-muted">settled up</p>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <p className="text-xs text-muted">{net > 0 ? "you\u2019re owed" : "you owe"}</p>
+      <p className={`text-sm font-semibold tabular-nums ${net > 0 ? "text-positive" : "text-negative"}`}>
+        {net > 0 ? "+" : "–"} {formatPaise(Math.abs(net))}
+      </p>
     </div>
   );
 }

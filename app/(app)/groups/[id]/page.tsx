@@ -4,9 +4,12 @@ import { ArrowLeft, Plus, Receipt } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { requireProfile } from "@/lib/auth";
 import { ExpenseList } from "@/components/expense-list";
+import { getGroupBalances } from "@/lib/data/balances";
 import { listGroupExpenses } from "@/lib/data/expenses";
+import { formatPaise } from "@/lib/money";
 import { getGroup } from "@/lib/data/groups";
 import { InviteCard } from "./invite-card";
+import { LeaveGroupButton } from "./leave-button";
 import { LiveGroup } from "./live-group";
 import { UndoDeleteBanner } from "./undo-banner";
 
@@ -21,11 +24,20 @@ export default async function GroupPage({
   const { deleted } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [{ user }, group, expenses] = await Promise.all([requireProfile(), getGroup(id), listGroupExpenses(id)]);
+  const [{ user }, group, expenses, balances] = await Promise.all([
+    requireProfile(),
+    getGroup(id),
+    listGroupExpenses(id),
+    getGroupBalances(id),
+  ]);
   if (!group) notFound();
 
   const me = group.group_members.find((m) => m.user_id === user.id);
   const count = group.group_members.length;
+  const netOf = new Map(balances.map((b) => [b.userId, b.netPaise]));
+  const myNet = netOf.get(user.id) ?? 0;
+  // Creditors first, then debtors, then settled; you stay in that order too.
+  const rows = [...group.group_members].sort((a, b) => (netOf.get(b.user_id) ?? 0) - (netOf.get(a.user_id) ?? 0));
 
   return (
     <div>
@@ -41,6 +53,14 @@ export default async function GroupPage({
           <h1 className="truncate text-3xl font-bold tracking-tight">{group.name}</h1>
           <p className="text-sm text-muted">
             {count} {count === 1 ? "friend" : "friends"}
+            {myNet !== 0 && (
+              <>
+                {" · "}
+                <span className={myNet > 0 ? "text-positive" : "text-negative"}>
+                  {myNet > 0 ? `you're owed ${formatPaise(myNet)}` : `you owe ${formatPaise(-myNet)}`}
+                </span>
+              </>
+            )}
           </p>
         </div>
         <Link
@@ -77,20 +97,34 @@ export default async function GroupPage({
             isOwner={me?.role === "owner"}
           />
           <section className="rounded-card bg-surface p-5">
-            <p className="font-semibold">Members</p>
+            <p className="font-semibold">Balances</p>
             <ul className="mt-3 space-y-3">
-              {group.group_members.map((m) => (
-                <li key={m.user_id} className="flex items-center gap-3">
-                  <Avatar name={m.profiles?.name ?? "?"} />
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {m.profiles?.name}
-                    {m.user_id === user.id && <span className="text-muted"> (you)</span>}
-                  </span>
-                  {m.role === "owner" && <span className="text-xs text-muted">owner</span>}
-                </li>
-              ))}
+              {rows.map((m) => {
+                const net = netOf.get(m.user_id) ?? 0;
+                return (
+                  <li key={m.user_id} className="flex items-center gap-3">
+                    <Avatar name={m.profiles?.name ?? "?"} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm">
+                        {m.profiles?.name}
+                        {m.user_id === user.id && <span className="text-muted"> (you)</span>}
+                      </p>
+                      {m.role === "owner" && <p className="text-xs text-muted">owner</p>}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-muted">{net > 0 ? "gets back" : net < 0 ? "owes" : "settled up"}</p>
+                      {net !== 0 && (
+                        <p className={`text-sm font-semibold tabular-nums ${net > 0 ? "text-positive" : "text-negative"}`}>
+                          {formatPaise(Math.abs(net))}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
+          <LeaveGroupButton groupId={group.id} myNet={myNet} />
         </div>
       </div>
     </div>

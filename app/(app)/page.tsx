@@ -1,15 +1,38 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Wallet } from "lucide-react";
 import { GroupGrid } from "@/components/group-card";
 import { requireProfile } from "@/lib/auth";
+import { getMySummary } from "@/lib/data/balances";
+import { listRecentExpenses, myDelta } from "@/lib/data/expenses";
 import { listMyGroups } from "@/lib/data/groups";
+import { categoryIcon } from "@/lib/categories";
+import { formatPaise, formatSigned } from "@/lib/money";
+import { LiveOverview } from "./live-overview";
+
+function startOfMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+}
+
+function heroLine(net: number, hasGroups: boolean) {
+  if (!hasGroups) return "All settled. Start a group to get going.";
+  if (net > 0) return "Looking good. You're owed more than you owe.";
+  if (net < 0) return "You owe a little. Settle up when you can.";
+  return "All settled up. Nice.";
+}
 
 export default async function OverviewPage() {
-  const [{ profile }, groups] = await Promise.all([requireProfile(), listMyGroups()]);
+  const { user, profile } = await requireProfile();
+  const [groups, summary, recent] = await Promise.all([
+    listMyGroups(),
+    getMySummary(),
+    listRecentExpenses(startOfMonth()),
+  ]);
   const firstName = profile.name.split(" ")[0];
 
   return (
     <div>
+      <LiveOverview />
       <p className="text-xs tracking-widest text-muted uppercase">Your money, minus the drama</p>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -25,20 +48,26 @@ export default async function OverviewPage() {
       </div>
 
       <section className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-card bg-highlight p-6 text-highlight-fg">
+        <div className="relative rounded-card bg-highlight p-6 text-highlight-fg">
+          <Wallet className="absolute top-6 right-6 size-5 opacity-70" />
           <p className="text-sm">Your total balance</p>
-          <p className="mt-3 text-4xl font-bold">₹0</p>
-          <p className="mt-3 text-sm opacity-70">
-            {groups.length ? "All settled up. Nice." : "All settled. Start a group to get going."}</p>
+          <p className="mt-3 text-4xl font-bold tabular-nums">{formatSigned(summary.net).replace(/^([+–])/, "$1 ")}</p>
+          <p className="mt-3 text-sm opacity-70">{heroLine(summary.net, groups.length > 0)}</p>
         </div>
         <div className="grid gap-4">
-          <div className="rounded-card bg-surface p-5">
-            <p className="text-xs text-muted">You&apos;re owed</p>
-            <p className="mt-1 text-2xl font-bold">₹0</p>
+          <div className="flex items-center gap-4 rounded-card bg-surface p-5">
+            <span className="text-xl text-positive">+</span>
+            <div>
+              <p className="text-xs text-muted">You&apos;re owed</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">{formatPaise(summary.owedToMe)}</p>
+            </div>
           </div>
-          <div className="rounded-card bg-surface p-5">
-            <p className="text-xs text-muted">You owe</p>
-            <p className="mt-1 text-2xl font-bold">₹0</p>
+          <div className="flex items-center gap-4 rounded-card bg-surface p-5">
+            <span className="text-xl text-negative">–</span>
+            <div>
+              <p className="text-xs text-muted">You owe</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">{formatPaise(summary.iOwe)}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -46,10 +75,7 @@ export default async function OverviewPage() {
       <section className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold tracking-tight">Your groups</h2>
-          <Link
-            href="/groups/new"
-            className="rounded-lg bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent"
-          >
+          <Link href="/groups/new" className="rounded-lg bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent">
             New group
           </Link>
         </div>
@@ -57,6 +83,43 @@ export default async function OverviewPage() {
           <GroupGrid groups={groups} />
         </div>
       </section>
+
+      {recent.length > 0 && (
+        <section className="mt-10">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold tracking-tight">Recent expenses</h2>
+            <span className="rounded-lg bg-surface px-3 py-1.5 text-xs text-muted">This month</span>
+          </div>
+          <ul className="mt-4 space-y-2">
+            {recent.map((e) => {
+              const Icon = categoryIcon(e.category);
+              const delta = myDelta(e, user.id);
+              return (
+                <li key={e.id}>
+                  <Link href={`/groups/${e.groupId}/expenses/${e.id}`}
+                    className="flex items-center gap-3 rounded-card bg-surface p-4 transition hover:bg-surface-2">
+                    <Icon className="size-5 shrink-0 text-accent" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{e.title}</p>
+                      <p className="truncate text-xs text-muted">
+                        {e.groupName} · {e.paidBy === user.id ? "You paid" : `${e.paidByName} paid`}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold tabular-nums">{formatPaise(e.amountPaise)}</p>
+                      {delta !== 0 && (
+                        <p className={`text-xs tabular-nums ${delta > 0 ? "text-positive" : "text-negative"}`}>
+                          {formatSigned(delta)}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

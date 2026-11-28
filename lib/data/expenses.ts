@@ -71,3 +71,25 @@ export function myDelta(e: ExpenseRow, me: string): number {
   const myShare = e.splits.find((s) => s.userId === me)?.sharePaise ?? 0;
   return (e.paidBy === me ? e.amountPaise : 0) - myShare;
 }
+
+export type RecentExpense = ExpenseRow & { groupId: string; groupName: string };
+
+/** Latest expenses across all my groups since `sinceDate` (YYYY-MM-DD). */
+export async function listRecentExpenses(sinceDate: string, limit = 8): Promise<RecentExpense[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("expenses")
+    .select(`${SELECT}, group_id, groups!inner(name, archived_at)`)
+    .is("deleted_at", null)
+    .is("groups.archived_at", null)
+    .gte("spent_at", sinceDate)
+    .order("spent_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data as unknown as (Raw & { group_id: string; groups: { name: string } })[]).map((e) => ({
+    ...toRow(e),
+    groupId: e.group_id,
+    groupName: e.groups.name,
+  }));
+}

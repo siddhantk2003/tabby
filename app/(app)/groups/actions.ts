@@ -35,3 +35,17 @@ export async function regenerateInvite(groupId: string) {
   revalidatePath(`/groups/${groupId}`);
   return {};
 }
+
+export async function leaveGroup(groupId: string): Promise<{ error: string } | void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_group", { p_group: groupId });
+  if (error) {
+    return {
+      error: error.message.includes("settle up")
+        ? "Settle up in this group before leaving."
+        : "Couldn't leave the group. Try again.",
+    };
+  }
+  revalidatePath("/", "layout");
+  redirect("/groups");
+}
