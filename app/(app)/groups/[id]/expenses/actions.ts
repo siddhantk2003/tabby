@@ -89,3 +89,17 @@ export async function setExpenseDeleted(groupId: string, expenseId: string, dele
   if (deleted) redirect(`/groups/${groupId}?deleted=${expenseId}`);
   redirect(`/groups/${groupId}`);
 }
+
+export async function setSharePaid(groupId: string, expenseId: string, userId: string, paid: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_share_paid", { p_expense: expenseId, p_user: userId, p_paid: paid });
+  if (error) {
+    return {
+      error: error.message.includes("only they")
+        ? "Only they, the person who paid, or the group owner can mark this."
+        : "Couldn't update that. Try again.",
+    };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}

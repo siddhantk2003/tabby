@@ -19,6 +19,8 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Multi-row writes (expense + splits, settlements) go through **Postgres RPC functions**, never several client inserts.
 - Every table has **RLS** keyed on `group_members`. Never use the service-role key in client code.
 - Deletes are soft (`deleted_at`).
+- **Only the group owner or the expense's payer can edit, delete/restore, or change the receipt of an expense** (`can_edit_expense()` in SQL, enforced in the RPCs). Any member can add expenses and view them; others get a read-only view. The creator may attach the first receipt when adding on someone else's behalf.
+- **Per-expense "paid back" is a real payment**: `set_share_paid` records a settlement (share owner → payer) with `settlements.expense_id` set, so balances/settle-up/activity stay consistent. Allowed for the share owner, the payer, or the group owner. When an expense is edited or deleted, linked payments that no longer match are unlinked (money kept, share shows "yet to pay" again). Never store a separate paid flag.
 - The `activity` feed is written **only by database triggers** (on expenses, settlements, group_members). Never insert into it from app code; to log something new, add a trigger.
 - Use `clock_timestamp()` (not `now()`) for timestamps that must order events within one transaction.
 

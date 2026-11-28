@@ -59,7 +59,8 @@ select throws_ok($$ insert into public.expenses (group_id, title, amount_paise, 
   values ((select v from ids where k='g'), 'x', 1, auth.uid(), 'equal', auth.uid()) $$,
   '42501', null, 'direct insert denied');
 
--- Update replaces splits atomically.
+-- Update replaces splits atomically (A paid, so A may edit).
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
 select lives_ok($$ select public.update_expense((select v from ids where k='e'), 'Dinner', 30000,
   '00000000-0000-0000-0000-0000000000a1', 'shares',
   '[{"user_id":"00000000-0000-0000-0000-0000000000a1","share_paise":20000,"weight":2},

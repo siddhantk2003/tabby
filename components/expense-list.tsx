@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Paperclip } from "lucide-react";
 import { categoryIcon } from "@/lib/categories";
 import type { ExpenseRow } from "@/lib/data/expenses";
-import { myDelta } from "@/lib/data/expenses";
+import { myDelta, shareProgress } from "@/lib/data/expenses";
 import { formatPaise, formatSigned } from "@/lib/money";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
@@ -14,6 +14,7 @@ export function ExpenseList({ expenses, me, groupId }: { expenses: ExpenseRow[];
         const Icon = categoryIcon(e.category);
         const delta = myDelta(e, me);
         const involved = e.paidBy === me || e.splits.some((s) => s.userId === me);
+        const progress = shareProgress(e);
         return (
           <li key={e.id}>
             <Link href={`/groups/${groupId}/expenses/${e.id}`}
@@ -29,6 +30,11 @@ export function ExpenseList({ expenses, me, groupId }: { expenses: ExpenseRow[];
                 <p className="truncate text-xs text-muted">
                   {e.paidBy === me ? "You paid" : `${e.paidByName} paid`} · {dateFmt.format(new Date(e.spentAt))}
                 </p>
+                {progress.total > 0 && (
+                  <p className={`text-xs ${progress.paid === progress.total ? "text-positive" : "text-muted"}`}>
+                    {progress.paid === progress.total ? "✓ All paid back" : `${progress.paid} of ${progress.total} paid back`}
+                  </p>
+                )}
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold tabular-nums">{formatPaise(e.amountPaise)}</p>

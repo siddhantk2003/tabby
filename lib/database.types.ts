@@ -187,14 +187,14 @@ isOneToOne: false
                   ]
                 },"settlements": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"created_by": string,"deleted_at": string | null,"from_user": string,"group_id": string,"id": string,"note": string | null,"to_user": string
+                    "amount_paise": number,"created_at": string,"created_by": string,"deleted_at": string | null,"expense_id": string | null,"from_user": string,"group_id": string,"id": string,"note": string | null,"to_user": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"from_user": string,"group_id": string,"id"?: string,"note"?: string | null,"to_user": string
+                    "amount_paise": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user": string,"group_id": string,"id"?: string,"note"?: string | null,"to_user": string
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"from_user"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"to_user"?: string
+                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"to_user"?: string
                   }
                   Relationships: [
                     {
@@ -202,6 +202,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlements_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "settlements_from_user_fkey"
@@ -249,11 +255,17 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "_write_splits":
+            "_unlink_stale_share_payments":
+{ Args: { "p_expense": string }; Returns: undefined
+                           },
+"_write_splits":
 { Args: { "p_amount": number,"p_expense": string,"p_group": string,"p_paid_by": string,"p_splits": Json }; Returns: undefined
                            },
 "add_expense":
 { Args: { "p_amount": number,"p_category"?: string,"p_group": string,"p_note"?: string,"p_paid_by": string,"p_spent_at"?: string,"p_split_type": string,"p_splits": Json,"p_title": string }; Returns: string
+                           },
+"can_edit_expense":
+{ Args: { "p_expense": string }; Returns: boolean
                            },
 "create_group":
 { Args: { "p_icon"?: string,"p_name": string }; Returns: string
@@ -300,6 +312,9 @@ isOneToOne: false
                            },
 "set_settlement_deleted":
 { Args: { "p_deleted": boolean,"p_settlement": string }; Returns: undefined
+                           },
+"set_share_paid":
+{ Args: { "p_expense": string,"p_paid": boolean,"p_user": string }; Returns: undefined
                            },
 "shares_group_with":
 { Args: { "other": string }; Returns: boolean

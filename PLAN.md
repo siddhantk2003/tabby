@@ -56,7 +56,8 @@ expenses        (id, group_id, paid_by, amount_paise bigint >0, title, category,
                  split_type ['equal'|'exact'|'percent'|'shares'], spent_at date,
                  note, receipt_path, created_by, created_at, updated_at, deleted_at)
 expense_splits  (expense_id, user_id, share_paise bigint >=0)  pk(expense_id,user_id)
-settlements     (id, group_id, from_user, to_user, amount_paise, note, created_by, created_at, deleted_at)
+settlements     (id, group_id, from_user, to_user, amount_paise, note, created_by, created_at, deleted_at,
+                 expense_id)  -- set when it pays back one person's share of one expense
 activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- feeds "The latest"
 ```
 **Invariants**
@@ -72,7 +73,7 @@ activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- f
 **RPCs (security definer, membership-checked)**
 `create_group`, `preview_invite(code)`, `join_group(invite_code)`, `update_group`, `add_expense(...)`, `update_expense`, `set_expense_deleted` (delete + undo), `leave_group` (only when settled; owner hands over; last one out archives), `record_settlement`, `regenerate_invite`
 
-**RLS:** a row is visible/writable only if `auth.uid()` is in `group_members` for its `group_id`. Profiles are readable by people who share a group.
+**RLS:** a row is visible/writable only if `auth.uid()` is in `group_members` for its `group_id`. Editing or deleting an expense is further limited to the group owner and the person who paid. Profiles are readable by people who share a group.
 
 ## 5. Core logic (`lib/`)
 - `money.ts`: parse "₹1,250.50" → 125050 paise; format with `Intl.NumberFormat('en-IN')` (lakh grouping)
