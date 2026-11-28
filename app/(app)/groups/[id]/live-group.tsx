@@ -17,6 +17,9 @@ export function LiveGroup({ groupId }: { groupId: string }) {
             () => router.refresh())
           .on("postgres_changes",
             { event: "*", schema: "public", table: "expenses", filter: `group_id=eq.${groupId}` },
+            () => router.refresh())
+          .on("postgres_changes",
+            { event: "*", schema: "public", table: "settlements", filter: `group_id=eq.${groupId}` },
             () => router.refresh()),
       ),
     [groupId, router],

@@ -47,7 +47,7 @@ export async function getGroup(id: string) {
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, icon, invite_code, created_at, group_members(role, joined_at, user_id, profiles(name, avatar_url))",
+      "id, name, icon, invite_code, created_at, group_members(role, joined_at, user_id, profiles(name, avatar_url, upi_id))",
     )
     .eq("id", id)
     .maybeSingle();

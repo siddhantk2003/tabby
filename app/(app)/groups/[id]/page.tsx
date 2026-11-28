@@ -124,6 +124,14 @@ export default async function GroupPage({
               })}
             </ul>
           </section>
+          {balances.some((b) => b.netPaise !== 0) && (
+            <Link
+              href={`/groups/${group.id}/settle`}
+              className="block rounded-xl bg-surface-2 px-4 py-3 text-center text-sm font-semibold hover:text-accent"
+            >
+              Settle up
+            </Link>
+          )}
           <LeaveGroupButton groupId={group.id} myNet={myNet} />
         </div>
       </div>

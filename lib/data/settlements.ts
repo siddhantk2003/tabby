@@ -1,0 +1,30 @@
+import { createClient } from "@/lib/supabase/server";
+
+export type SettlementRow = {
+  id: string;
+  fromUser: string;
+  toUser: string;
+  amountPaise: number;
+  note: string | null;
+  createdAt: string;
+};
+
+export async function listGroupSettlements(groupId: string, limit = 20): Promise<SettlementRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("settlements")
+    .select("id, from_user, to_user, amount_paise, note, created_at")
+    .eq("group_id", groupId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data.map((s) => ({
+    id: s.id,
+    fromUser: s.from_user,
+    toUser: s.to_user,
+    amountPaise: s.amount_paise,
+    note: s.note,
+    createdAt: s.created_at,
+  }));
+}

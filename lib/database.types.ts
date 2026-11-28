@@ -23,7 +23,51 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "expense_splits": {
+            "activity": {
+                  Row: {
+                    "actor_id": string | null,"amount_paise": number | null,"created_at": string,"expense_id": string | null,"group_id": string,"id": string,"kind": string,"settlement_id": string | null,"subject_id": string | null,"title": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"amount_paise"?: number | null,"created_at"?: string,"expense_id"?: string | null,"group_id": string,"id"?: string,"kind": string,"settlement_id"?: string | null,"subject_id"?: string | null,"title"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"amount_paise"?: number | null,"created_at"?: string,"expense_id"?: string | null,"group_id"?: string,"id"?: string,"kind"?: string,"settlement_id"?: string | null,"subject_id"?: string | null,"title"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_settlement_id_fkey"
+      columns: ["settlement_id"]
+isOneToOne: false
+      referencedRelation: "settlements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expense_splits": {
                   Row: {
                     "expense_id": string,"share_paise": number,"user_id": string,"weight": number | null
                   }
@@ -141,6 +185,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"settlements": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"created_by": string,"deleted_at": string | null,"from_user": string,"group_id": string,"id": string,"note": string | null,"to_user": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"from_user": string,"group_id": string,"id"?: string,"note"?: string | null,"to_user": string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"from_user"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"to_user"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settlements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlements_from_user_fkey"
+      columns: ["from_user"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlements_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlements_to_user_fkey"
+      columns: ["to_user"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -188,6 +270,9 @@ isOneToOne: false
 "leave_group":
 { Args: { "p_group": string }; Returns: undefined
                            },
+"member_net":
+{ Args: { "p_group": string,"p_user": string }; Returns: number
+                           },
 "my_balance_summary":
 { Args: Record<PropertyKey, never>; Returns: {
               "i_owe": number,"net": number,"owed_to_me": number
@@ -198,11 +283,17 @@ isOneToOne: false
               "already_member": boolean,"group_id": string,"icon": string,"member_count": number,"name": string
             }[]
                            },
+"record_settlement":
+{ Args: { "p_amount": number,"p_from": string,"p_group": string,"p_note"?: string,"p_to": string }; Returns: string
+                           },
 "regenerate_invite":
 { Args: { "p_group": string }; Returns: string
                            },
 "set_expense_deleted":
 { Args: { "p_deleted": boolean,"p_expense": string }; Returns: undefined
+                           },
+"set_settlement_deleted":
+{ Args: { "p_deleted": boolean,"p_settlement": string }; Returns: undefined
                            },
 "shares_group_with":
 { Args: { "other": string }; Returns: boolean

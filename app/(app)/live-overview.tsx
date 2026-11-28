@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { subscribeAuthed } from "@/lib/supabase/realtime";
 
 /**
- * Refresh the Overview when any expense in my groups changes.
- * No filter needed: RLS only delivers events for groups I'm in.
+ * Refresh when anything happens in my groups. Every change (expense, payment, join/leave)
+ * writes an activity row, so one subscription covers it all. RLS limits events to my groups.
  */
 export function LiveOverview() {
   const router = useRouter();
@@ -14,9 +14,8 @@ export function LiveOverview() {
     () =>
       subscribeAuthed((supabase) =>
         supabase
-          .channel("overview")
-          .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, () => router.refresh())
-          .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, () => router.refresh()),
+          .channel("my-activity")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity" }, () => router.refresh()),
       ),
     [router],
   );

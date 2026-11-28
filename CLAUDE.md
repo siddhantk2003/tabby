@@ -19,6 +19,8 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Multi-row writes (expense + splits, settlements) go through **Postgres RPC functions**, never several client inserts.
 - Every table has **RLS** keyed on `group_members`. Never use the service-role key in client code.
 - Deletes are soft (`deleted_at`).
+- The `activity` feed is written **only by database triggers** (on expenses, settlements, group_members). Never insert into it from app code; to log something new, add a trigger.
+- Use `clock_timestamp()` (not `now()`) for timestamps that must order events within one transaction.
 
 ## Conventions
 - Schema changes only via `supabase/migrations/*.sql` (Supabase CLI). Regenerate types into `lib/database.types.ts` after each migration.
@@ -40,10 +42,11 @@ npm run dev             # http://localhost:3000
 npm test                # Vitest
 supabase test db        # pgTAP RLS/RPC tests
 npm run lint && npm run typecheck
-supabase db reset       # re-apply all migrations + seed
+supabase db reset       # re-apply all migrations + supabase/seed.sql (demo users + Goa trip)
 npm run db:types        # regenerate lib/database.types.ts after a migration
 ```
 - Local emails (magic links) land in Mailpit: http://127.0.0.1:54324
+- Seeded demo logins: riya / arjun / neha / kabir `.test@example.com` (Riya has a UPI ID).
 - Studio: http://127.0.0.1:54323
 - `.env.local` holds `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `supabase status`. See `.env.example`.
 - Google sign-in locally needs `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` in `supabase/.env`.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
@@ -17,11 +18,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <p className="mt-2 text-xs text-muted">Less chasing, more living.</p>
         </div>
         <div className="mt-auto flex items-center gap-3">
-          <Avatar name={profile.name} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm">{profile.name}</p>
-            <p className="text-xs text-muted">Personal account</p>
-          </div>
+          <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg hover:opacity-80">
+            <Avatar name={profile.name} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm">{profile.name}</p>
+              <p className="text-xs text-muted">{profile.upi_id ? profile.upi_id : "Add your UPI ID"}</p>
+            </div>
+          </Link>
           <form action="/auth/signout" method="post">
             <button aria-label="Sign out" className="rounded-lg p-2 text-muted hover:bg-surface hover:text-fg">
               <LogOut className="size-4" />

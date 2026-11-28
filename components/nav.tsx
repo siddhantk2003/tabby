@@ -55,10 +55,10 @@ export function BottomNav() {
   );
 }
 
-/** Mobile floating "Add expense". Hidden on the expense form itself so it can't cover Save. */
+/** Mobile floating "Add expense". Hidden on forms (expense, settle up) so it can't cover their buttons. */
 export function AddExpenseFab() {
   const pathname = usePathname();
-  if (pathname.includes("/expenses")) return null;
+  if (pathname.includes("/expenses") || pathname.endsWith("/settle")) return null;
   const match = /^\/groups\/([0-9a-f-]{36})/i.exec(pathname);
   const href = match ? `/groups/${match[1]}/expenses/new` : "/expenses/new";
   return (
