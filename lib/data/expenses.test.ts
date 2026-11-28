@@ -10,6 +10,7 @@ const e = (paidUserIds: string[]): ExpenseRow => ({
     { userId: "b", sharePaise: 300, weight: null },
   ],
   paidUserIds,
+  sharePayments: {},
 });
 
 describe("myDelta with shares paid back", () => {

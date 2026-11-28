@@ -185,19 +185,57 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"settlements": {
+                },"settlement_allocations": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"created_by": string,"deleted_at": string | null,"expense_id": string | null,"from_user": string,"group_id": string,"id": string,"note": string | null,"to_user": string
+                    "amount_paise": number,"expense_id": string,"settlement_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user": string,"group_id": string,"id"?: string,"note"?: string | null,"to_user": string
+                    "amount_paise": number,"expense_id": string,"settlement_id": string,"user_id": string
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"to_user"?: string
+                    "amount_paise"?: number,"expense_id"?: string,"settlement_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "settlement_allocations_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlement_allocations_settlement_id_fkey"
+      columns: ["settlement_id"]
+isOneToOne: false
+      referencedRelation: "settlements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlement_allocations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"settlements": {
+                  Row: {
+                    "amount_paise": number,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"expense_id": string | null,"from_user": string,"group_id": string,"id": string,"note": string | null,"to_user": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user": string,"group_id": string,"id"?: string,"note"?: string | null,"to_user": string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"expense_id"?: string | null,"from_user"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"to_user"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settlements_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "settlements_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -267,6 +305,9 @@ isOneToOne: false
 "can_edit_expense":
 { Args: { "p_expense": string }; Returns: boolean
                            },
+"confirm_settlement":
+{ Args: { "p_settlement": string }; Returns: undefined
+                           },
 "create_group":
 { Args: { "p_icon"?: string,"p_name": string }; Returns: string
                            },
@@ -315,6 +356,9 @@ isOneToOne: false
                            },
 "set_share_paid":
 { Args: { "p_expense": string,"p_paid": boolean,"p_user": string }; Returns: undefined
+                           },
+"share_is_paid":
+{ Args: { "p_expense": string,"p_user": string }; Returns: boolean
                            },
 "shares_group_with":
 { Args: { "other": string }; Returns: boolean

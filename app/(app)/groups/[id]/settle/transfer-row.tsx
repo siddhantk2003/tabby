@@ -29,6 +29,7 @@ export function TransferRow({
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
+  // Only the person sending money records it; the receiver confirms it in "Recorded payments".
   const iPay = from.id === me;
   const iReceive = to.id === me;
   const typed = parseRupees(amount);
@@ -58,7 +59,7 @@ export function TransferRow({
         </p>
       </div>
 
-      {(iPay || iReceive) && !open && (
+      {iPay && !open && (
         <div className="mt-3 flex flex-wrap gap-2">
           {iPay && to.upiId && (
             <a
@@ -73,7 +74,7 @@ export function TransferRow({
             onClick={() => setOpen(true)}
             className="flex items-center gap-2 rounded-xl bg-bg px-3 py-2 text-sm hover:text-accent"
           >
-            <Check className="size-4" /> {iPay ? "Mark as paid" : "Mark as received"}
+            <Check className="size-4" /> Mark as paid
           </button>
           {iPay && !to.upiId && (
             <p className="self-center text-xs text-muted">{to.name} hasn&apos;t added a UPI ID yet.</p>
@@ -84,7 +85,7 @@ export function TransferRow({
       {open && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label htmlFor={`amt-${from.id}-${to.id}`} className="text-sm text-muted">
-            {iPay ? "You paid" : "You received"}
+            You paid
           </label>
           <div className="relative w-36">
             <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">₹</span>
@@ -114,6 +115,9 @@ export function TransferRow({
             <p className="w-full text-xs text-negative">That&apos;s more than what&apos;s owed here.</p>
           )}
         </div>
+      )}
+      {iReceive && !open && (
+        <p className="mt-2 text-xs text-muted">{from.name} records this when they pay; you&apos;ll confirm it below.</p>
       )}
       {error && <p role="alert" className="mt-2 text-sm text-negative">{error}</p>}
     </li>

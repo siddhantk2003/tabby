@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(16);
 
 -- O owner, P payer, A and B members.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -49,11 +49,16 @@ select throws_ok($$ select public.set_share_paid((select v from ids where k='e')
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b7');
 select throws_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000b7', true) $$, '22023', null, 'payer share is implicit');
 
--- Payer marks B as received; owner can unmark.
-select lives_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', true) $$, 'payer marks B received');
-select is((select count(*)::int from public.group_balances where net_paise <> 0), 0, 'everyone even');
+-- Nobody else can mark B's share paid: not the payer, not the owner. B must do it.
+select throws_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', true) $$, '42501', null, 'payer cannot mark B paid');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a7');
-select lives_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', false) $$, 'owner unmarks B');
+select throws_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', true) $$, '42501', null, 'owner cannot mark B paid');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000d7');
+select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', true);
+select is((select count(*)::int from public.group_balances where net_paise <> 0), 0, 'everyone even');
+-- The payer says they never got it: they can undo B's payment.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000b7');
+select lives_ok($$ select public.set_share_paid((select v from ids where k='e'), '00000000-0000-0000-0000-0000000000d7', false) $$, 'payer rejects B''s payment');
 select is(pg_temp.net('00000000-0000-0000-0000-0000000000d7'), -300::bigint, 'B owes again');
 
 -- Editing a share unlinks the stale payment but keeps the money.

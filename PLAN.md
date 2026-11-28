@@ -57,7 +57,9 @@ expenses        (id, group_id, paid_by, amount_paise bigint >0, title, category,
                  note, receipt_path, created_by, created_at, updated_at, deleted_at)
 expense_splits  (expense_id, user_id, share_paise bigint >=0)  pk(expense_id,user_id)
 settlements     (id, group_id, from_user, to_user, amount_paise, note, created_by, created_at, deleted_at,
-                 expense_id)  -- set when it pays back one person's share of one expense
+                 expense_id,  -- set when it pays back one person's share of one expense
+                 confirmed_at, confirmed_by)  -- receiver's confirmation
+settlement_allocations (settlement_id, expense_id, user_id, amount_paise)  -- shares a lump payment covered
 activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- feeds "The latest"
 ```
 **Invariants**
@@ -78,7 +80,7 @@ activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- f
 ## 5. Core logic (`lib/`)
 - `money.ts`: parse "₹1,250.50" → 125050 paise; format with `Intl.NumberFormat('en-IN')` (lakh grouping)
 - `split.ts`: equal / exact / percent / shares → paise per member. Rounding remainder paise go to members in a deterministic order, so totals always match.
-- `settle.ts`: greedy min-cash-flow (largest debtor → largest creditor), at most n−1 transfers
+- `settle.ts`: greedy min-cash-flow (largest debtor → largest creditor), at most n−1 transfers ("Smart settle"), plus per-expense unpaid shares grouped by person ("Expense by expense"). The Settle up page offers both and shows how many payments each needs.
 - UPI: `upi://pay?pa={upi_id}&pn={name}&am={rupees}&cu=INR&tn=tabby`, then "Mark as paid" records a settlement
 
 ## 6. Routes

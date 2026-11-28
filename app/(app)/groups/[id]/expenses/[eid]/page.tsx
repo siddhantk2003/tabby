@@ -39,10 +39,9 @@ export default async function EditExpensePage({
         userId: s.userId,
         name: nameOf.get(s.userId) ?? "Someone",
         sharePaise: s.sharePaise,
-        paid: expense.paidUserIds.includes(s.userId),
+        payment: expense.sharePayments[s.userId] ?? null,
       }))}
       me={user.id}
-      isOwner={owner?.user_id === user.id}
     />
   );
 

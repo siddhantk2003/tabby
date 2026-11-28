@@ -103,3 +103,17 @@ export async function setSharePaid(groupId: string, expenseId: string, userId: s
   revalidatePath("/", "layout");
   return {};
 }
+
+/** Mark several shares paid at once ("Pay all" / "Received all"). Each one is its own linked payment. */
+export async function setSharesPaid(groupId: string, items: { expenseId: string; userId: string }[]) {
+  const supabase = await createClient();
+  for (const it of items.slice(0, 100)) {
+    const { error } = await supabase.rpc("set_share_paid", { p_expense: it.expenseId, p_user: it.userId, p_paid: true });
+    if (error) {
+      revalidatePath("/", "layout");
+      return { error: "Some of those couldn't be marked. Refresh and try again." };
+    }
+  }
+  revalidatePath("/", "layout");
+  return {};
+}

@@ -32,3 +32,11 @@ export async function undoSettlement(groupId: string, settlementId: string): Pro
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function confirmSettlement(settlementId: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("confirm_settlement", { p_settlement: settlementId });
+  if (error) return { error: "Couldn't confirm that payment." };
+  revalidatePath("/", "layout");
+  return {};
+}

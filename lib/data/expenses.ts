@@ -13,8 +13,10 @@ export type ExpenseRow = {
   note: string | null;
   receiptPath: string | null;
   splits: { userId: string; sharePaise: number; weight: number | null }[];
-  /** People whose share is marked paid (a live settlement linked to this expense). The payer is implicit. */
+  /** People whose share is paid back (per-share payment or covered by a lump payment). The payer is implicit. */
   paidUserIds: string[];
+  /** How each paid share was paid, for confirm / undo buttons. */
+  sharePayments: Record<string, { settlementId: string; confirmed: boolean; viaLump: boolean }>;
 };
 
 /** Shares still owed to the payer, and how many of them are marked paid. */
@@ -25,15 +27,40 @@ export function shareProgress(e: ExpenseRow) {
 }
 
 const SELECT =
-  "id, title, amount_paise, paid_by, category, spent_at, split_type, note, receipt_path, payer:profiles!expenses_paid_by_fkey(name), expense_splits(user_id, share_paise, weight), share_payments:settlements!settlements_expense_id_fkey(from_user, deleted_at)";
+  "id, title, amount_paise, paid_by, category, spent_at, split_type, note, receipt_path, payer:profiles!expenses_paid_by_fkey(name), expense_splits(user_id, share_paise, weight), share_payments:settlements!settlements_expense_id_fkey(id, from_user, deleted_at, confirmed_at), allocations:settlement_allocations(user_id, amount_paise, settlement:settlements(id, deleted_at, to_user, confirmed_at))";
 
 type Raw = {
   id: string; title: string; amount_paise: number; paid_by: string; category: string;
   spent_at: string; split_type: string; note: string | null; receipt_path: string | null;
   payer: { name: string } | null;
   expense_splits: { user_id: string; share_paise: number; weight: number | null }[];
-  share_payments: { from_user: string; deleted_at: string | null }[] | null;
+  share_payments: { id: string; from_user: string; deleted_at: string | null; confirmed_at: string | null }[] | null;
+  allocations:
+    | {
+        user_id: string;
+        amount_paise: number;
+        settlement: { id: string; deleted_at: string | null; to_user: string; confirmed_at: string | null } | null;
+      }[]
+    | null;
 };
+
+/** Mirrors share_is_paid() in SQL: per-share payments, plus lump allocations that still match. */
+function paidInfo(e: Raw): Pick<ExpenseRow, "paidUserIds" | "sharePayments"> {
+  const sharePayments: ExpenseRow["sharePayments"] = {};
+  for (const p of e.share_payments ?? []) {
+    if (p.deleted_at === null) {
+      sharePayments[p.from_user] = { settlementId: p.id, confirmed: p.confirmed_at !== null, viaLump: false };
+    }
+  }
+  for (const a of e.allocations ?? []) {
+    const share = e.expense_splits.find((s) => s.user_id === a.user_id)?.share_paise;
+    const s = a.settlement;
+    if (sharePayments[a.user_id] || !s || s.deleted_at !== null) continue;
+    if (s.to_user !== e.paid_by || share !== a.amount_paise) continue; // stale after an edit
+    sharePayments[a.user_id] = { settlementId: s.id, confirmed: s.confirmed_at !== null, viaLump: true };
+  }
+  return { paidUserIds: Object.keys(sharePayments), sharePayments };
+}
 
 function toRow(e: Raw): ExpenseRow {
   return {
@@ -48,7 +75,7 @@ function toRow(e: Raw): ExpenseRow {
     note: e.note,
     receiptPath: e.receipt_path,
     splits: e.expense_splits.map((s) => ({ userId: s.user_id, sharePaise: s.share_paise, weight: s.weight })),
-    paidUserIds: (e.share_payments ?? []).filter((p) => p.deleted_at === null).map((p) => p.from_user),
+    ...paidInfo(e),
   };
 }
 

@@ -7,13 +7,14 @@ export type SettlementRow = {
   amountPaise: number;
   note: string | null;
   createdAt: string;
+  confirmed: boolean;
 };
 
 export async function listGroupSettlements(groupId: string, limit = 20): Promise<SettlementRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("settlements")
-    .select("id, from_user, to_user, amount_paise, note, created_at")
+    .select("id, from_user, to_user, amount_paise, note, created_at, confirmed_at")
     .eq("group_id", groupId)
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
@@ -26,5 +27,6 @@ export async function listGroupSettlements(groupId: string, limit = 20): Promise
     amountPaise: s.amount_paise,
     note: s.note,
     createdAt: s.created_at,
+    confirmed: s.confirmed_at !== null,
   }));
 }
