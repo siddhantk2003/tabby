@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Avatar } from "@/components/avatar";
+import { ReceiptField } from "@/components/receipt-field";
 import { CATEGORIES } from "@/lib/categories";
 import { bpToInput, formatPaise, paiseToInput, parsePercent, parseRupees } from "@/lib/money";
 import { computeSplit, SplitError, type SplitInput, type SplitType } from "@/lib/split";
@@ -18,6 +19,7 @@ export type ExpenseInitial = {
   category: string;
   spentAt: string;
   note: string | null;
+  receiptPath: string | null;
   splits: { userId: string; weight: number | null }[];
 };
 
@@ -67,6 +69,7 @@ export function ExpenseForm({
   const [category, setCategory] = useState(initial?.category ?? "food");
   const [spentAt, setSpentAt] = useState(initial?.spentAt ?? today());
   const [note, setNote] = useState(initial?.note ?? "");
+  const [receiptPath, setReceiptPath] = useState<string | null>(initial?.receiptPath ?? null);
   const [fields, setFields] = useState(() => initialFields(members, initial));
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -160,6 +163,7 @@ export function ExpenseForm({
       category,
       spentAt,
       note,
+      receiptPath,
     };
     startTransition(async () => {
       const res = await saveExpense(draft);
@@ -278,6 +282,8 @@ export function ExpenseForm({
         <textarea id="note" maxLength={500} rows={2} value={note} onChange={(e) => setNote(e.target.value)}
           className={`mt-2 ${input} resize-none`} />
       </div>
+
+      <ReceiptField groupId={groupId} value={receiptPath} onChange={setReceiptPath} />
 
       {error && <p role="alert" className="text-sm text-negative">{error}</p>}
 

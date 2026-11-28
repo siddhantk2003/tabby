@@ -105,6 +105,6 @@ public/         manifest.webmanifest, icons
 3. ✅ **Expenses:** add/edit/delete with the 4 split types, plus the RPC and its tests
 4. ✅ **Balances & Overview:** views, the dashboard matching Framer, realtime
 5. ✅ **Settle up:** min transfers, UPI link, record settlement, activity feed
-6. **Polish:** Friends page (`/friends` is linked in the nav but not built yet), PWA install, mobile layout, receipts upload, empty states
+6. ✅ **Polish:** Friends page, PWA install (manifest + generated icons), mobile layout fixes, receipts upload, empty states
 
 **Later:** receipt OCR, recurring expenses, push notifications, CSV export, categories analytics.

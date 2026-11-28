@@ -10,10 +10,13 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "tabby",
   description: "Your money, minus the drama. Split trip expenses with friends.",
+  applicationName: "tabby",
+  appleWebApp: { capable: true, title: "tabby", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#111111",
+  viewportFit: "cover", // lets the bottom nav use env(safe-area-inset-bottom) on notched phones
 };
 
 export default function RootLayout({

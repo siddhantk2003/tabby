@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount_paise": number,"category": string,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"note": string | null,"paid_by": string,"spent_at": string,"split_type": string,"title": string,"updated_at": string
+                    "amount_paise": number,"category": string,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"note": string | null,"paid_by": string,"receipt_path": string | null,"spent_at": string,"split_type": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"category"?: string,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"paid_by": string,"spent_at"?: string,"split_type": string,"title": string,"updated_at"?: string
+                    "amount_paise": number,"category"?: string,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"paid_by": string,"receipt_path"?: string | null,"spent_at"?: string,"split_type": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount_paise"?: number,"category"?: string,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"paid_by"?: string,"spent_at"?: string,"split_type"?: string,"title"?: string,"updated_at"?: string
+                    "amount_paise"?: number,"category"?: string,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"paid_by"?: string,"receipt_path"?: string | null,"spent_at"?: string,"split_type"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -283,6 +283,9 @@ isOneToOne: false
               "already_member": boolean,"group_id": string,"icon": string,"member_count": number,"name": string
             }[]
                            },
+"receipt_group":
+{ Args: { "object_name": string }; Returns: string
+                           },
 "record_settlement":
 { Args: { "p_amount": number,"p_from": string,"p_group": string,"p_note"?: string,"p_to": string }; Returns: string
                            },
@@ -291,6 +294,9 @@ isOneToOne: false
                            },
 "set_expense_deleted":
 { Args: { "p_deleted": boolean,"p_expense": string }; Returns: undefined
+                           },
+"set_expense_receipt":
+{ Args: { "p_expense": string,"p_path": string }; Returns: undefined
                            },
 "set_settlement_deleted":
 { Args: { "p_deleted": boolean,"p_settlement": string }; Returns: undefined

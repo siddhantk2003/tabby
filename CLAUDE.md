@@ -30,6 +30,9 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - RLS changes need a pgTAP test in `supabase/tests/` (act as users via `request.jwt.claims`).
 - Pure logic (`money`, `split`, `settle`) lives in `lib/` with Vitest tests alongside.
 - Mobile-first: sidebar on desktop, bottom tab bar + floating "Add expense" on mobile.
+- Multi-column CSS grids use `grid-cols-1` and `minmax(0,…)` tracks; plain `2fr_1fr` lets long content push the page wider than a phone screen.
+- Receipts: private `receipts` bucket, path `<group_id>/<random>.<ext>`. Storage RLS checks group membership from the first folder. The browser uploads directly, then `set_expense_receipt` attaches it.
+- Don't run `next build` in the project folder while `npm run dev` is running (both use `.next`).
 
 ## Design
 Follow the Framer project "tabby" (Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.

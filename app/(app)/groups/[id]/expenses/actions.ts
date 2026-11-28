@@ -17,6 +17,7 @@ export type ExpenseDraft = {
   category: string;
   spentAt: string; // YYYY-MM-DD
   note: string;
+  receiptPath: string | null;
 };
 
 const SPLIT_TYPES: SplitType[] = ["equal", "exact", "percent", "shares"];
@@ -58,10 +59,23 @@ export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | 
   };
 
   const supabase = await createClient();
-  const { error } = d.expenseId
-    ? await supabase.rpc("update_expense", { p_expense: d.expenseId, ...common })
-    : await supabase.rpc("add_expense", { p_group: d.groupId, ...common });
-  if (error) return { error: "Couldn't save that expense. Try again." };
+  let expenseId = d.expenseId;
+  if (expenseId) {
+    const { error } = await supabase.rpc("update_expense", { p_expense: expenseId, ...common });
+    if (error) return { error: "Couldn't save that expense. Try again." };
+  } else {
+    const { data, error } = await supabase.rpc("add_expense", { p_group: d.groupId, ...common });
+    if (error) return { error: "Couldn't save that expense. Try again." };
+    expenseId = data;
+  }
+
+  // Receipt is attached separately (the file was uploaded straight to storage by the browser).
+  // null removes it. Generated types mark p_path as string, but the SQL function accepts null.
+  const { error: receiptError } = await supabase.rpc("set_expense_receipt", {
+    p_expense: expenseId!,
+    p_path: d.receiptPath as string,
+  });
+  if (receiptError) return { error: "Saved, but the receipt couldn't be attached. Try again from Edit." };
 
   revalidatePath("/", "layout");
   redirect(`/groups/${d.groupId}`);

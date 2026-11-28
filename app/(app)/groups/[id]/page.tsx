@@ -71,7 +71,7 @@ export default async function GroupPage({
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {expenses.length === 0 ? (
           <section className="self-start rounded-card bg-surface p-8 text-center">
             <Receipt className="mx-auto size-8 text-muted" />

@@ -43,6 +43,7 @@ export default async function EditExpensePage({
           category: expense.category,
           spentAt: expense.spentAt,
           note: expense.note,
+          receiptPath: expense.receiptPath,
           splits: expense.splits,
         }}
       />

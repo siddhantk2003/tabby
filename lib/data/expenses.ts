@@ -11,15 +11,16 @@ export type ExpenseRow = {
   spentAt: string;
   splitType: SplitType;
   note: string | null;
+  receiptPath: string | null;
   splits: { userId: string; sharePaise: number; weight: number | null }[];
 };
 
 const SELECT =
-  "id, title, amount_paise, paid_by, category, spent_at, split_type, note, payer:profiles!expenses_paid_by_fkey(name), expense_splits(user_id, share_paise, weight)";
+  "id, title, amount_paise, paid_by, category, spent_at, split_type, note, receipt_path, payer:profiles!expenses_paid_by_fkey(name), expense_splits(user_id, share_paise, weight)";
 
 type Raw = {
   id: string; title: string; amount_paise: number; paid_by: string; category: string;
-  spent_at: string; split_type: string; note: string | null;
+  spent_at: string; split_type: string; note: string | null; receipt_path: string | null;
   payer: { name: string } | null;
   expense_splits: { user_id: string; share_paise: number; weight: number | null }[];
 };
@@ -35,6 +36,7 @@ function toRow(e: Raw): ExpenseRow {
     spentAt: e.spent_at,
     splitType: e.split_type as SplitType,
     note: e.note,
+    receiptPath: e.receipt_path,
     splits: e.expense_splits.map((s) => ({ userId: s.user_id, sharePaise: s.share_paise, weight: s.weight })),
   };
 }

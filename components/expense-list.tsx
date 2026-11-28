@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Paperclip } from "lucide-react";
 import { categoryIcon } from "@/lib/categories";
 import type { ExpenseRow } from "@/lib/data/expenses";
 import { myDelta } from "@/lib/data/expenses";
@@ -21,7 +22,10 @@ export function ExpenseList({ expenses, me, groupId }: { expenses: ExpenseRow[];
                 <Icon className="size-4 text-accent" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{e.title}</p>
+                <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+                  {e.title}
+                  {e.receiptPath && <Paperclip aria-label="Has receipt" className="size-3 shrink-0 text-muted" />}
+                </p>
                 <p className="truncate text-xs text-muted">
                   {e.paidBy === me ? "You paid" : `${e.paidByName} paid`} · {dateFmt.format(new Date(e.spentAt))}
                 </p>

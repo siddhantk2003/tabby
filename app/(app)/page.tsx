@@ -62,7 +62,7 @@ export default async function OverviewPage() {
         </Link>
       </div>
 
-      <section className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <section className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="relative rounded-card bg-highlight p-6 text-highlight-fg">
           <Wallet className="absolute top-6 right-6 size-5 opacity-70" />
           <p className="text-sm">Your total balance</p>
@@ -95,7 +95,7 @@ export default async function OverviewPage() {
         </div>
       </section>
 
-      <div className="mt-10 grid gap-8 xl:grid-cols-[1fr_300px]">
+      <div className="mt-10 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <section>
             <div className="flex items-center justify-between">

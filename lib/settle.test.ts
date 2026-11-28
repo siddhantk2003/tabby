@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestTransfers, upiLink, type Net } from "./settle";
+import { friendBalances, suggestTransfers, upiLink, type Net } from "./settle";
 
 const apply = (nets: Net[], ts: ReturnType<typeof suggestTransfers>) => {
   const m = new Map(nets.map((n) => [n.userId, n.netPaise]));
@@ -54,5 +54,22 @@ describe("upiLink", () => {
       "upi://pay?pa=riya%40okaxis&pn=Riya%20S&am=2483.28&cu=INR&tn=tabby%3A%20Goa%20trip",
     );
     expect(upiLink({ upiId: "a@b", name: "A", amountPaise: 5, note: "" })).toContain("am=0.05");
+  });
+});
+
+
+describe("friendBalances", () => {
+  it("aggregates my transfers per friend across groups", () => {
+    const r = friendBalances(
+      [
+        { groupId: "goa", nets: [{ userId: "me", netPaise: -500 }, { userId: "riya", netPaise: 500 }] },
+        { groupId: "cafe", nets: [{ userId: "me", netPaise: 200 }, { userId: "riya", netPaise: -200 }] },
+        { groupId: "flat", nets: [{ userId: "x", netPaise: 100 }, { userId: "y", netPaise: -100 }] },
+      ],
+      "me",
+    );
+    expect(r).toEqual([
+      { friendId: "riya", netPaise: -300, byGroup: [{ groupId: "goa", netPaise: -500 }, { groupId: "cafe", netPaise: 200 }] },
+    ]);
   });
 });

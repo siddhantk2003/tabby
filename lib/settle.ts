@@ -51,3 +51,30 @@ export function upiLink(opts: { upiId: string; name: string; amountPaise: number
   });
   return `upi://pay?${params.toString().replace(/\+/g, "%20")}`;
 }
+
+export type FriendBalance = {
+  friendId: string;
+  /** + they owe me, – I owe them (sum across groups). */
+  netPaise: number;
+  byGroup: { groupId: string; netPaise: number }[];
+};
+
+/**
+ * What I owe / am owed per friend, using the same suggested transfers as each group's
+ * Settle up page, so the two screens always agree.
+ */
+export function friendBalances(groups: { groupId: string; nets: Net[] }[], me: string): FriendBalance[] {
+  const byFriend = new Map<string, FriendBalance>();
+  for (const { groupId, nets } of groups) {
+    for (const t of suggestTransfers(nets)) {
+      if (t.from !== me && t.to !== me) continue;
+      const friend = t.from === me ? t.to : t.from;
+      const amount = t.from === me ? -t.amountPaise : t.amountPaise;
+      const fb = byFriend.get(friend) ?? { friendId: friend, netPaise: 0, byGroup: [] };
+      fb.netPaise += amount;
+      fb.byGroup.push({ groupId, netPaise: amount });
+      byFriend.set(friend, fb);
+    }
+  }
+  return [...byFriend.values()].sort((a, b) => Math.abs(b.netPaise) - Math.abs(a.netPaise));
+}
