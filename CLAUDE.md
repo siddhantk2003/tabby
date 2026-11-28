@@ -13,6 +13,8 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - **INR only.** Do not add currency fields or FX logic.
 - **Every user has an account.** No guest or placeholder members.
 - Splits must always sum exactly to the expense amount. Rounding remainder paise go to members in a deterministic order (`lib/split.ts`).
+- Split shares are computed by `computeSplit` (`lib/split.ts`) **on the server** from the raw inputs; never trust shares sent by the browser. The RPC re-checks the sum anyway.
+- Percentages are stored as **basis points** (33.33% = 3333) so they stay integers. `expense_splits.weight` keeps what the user typed (bp / share count / paise) for the edit form.
 - Balances are **derived** (SQL views), never stored.
 - Multi-row writes (expense + splits, settlements) go through **Postgres RPC functions**, never several client inserts.
 - Every table has **RLS** keyed on `group_members`. Never use the service-role key in client code.

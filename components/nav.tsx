@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Home, Users, UsersRound } from "lucide-react";
+import { Activity, Home, Plus, Users, UsersRound } from "lucide-react";
 
 export const NAV = [
   { href: "/", label: "Overview", icon: Home },
@@ -52,5 +52,22 @@ export function BottomNav() {
         </Link>
       ))}
     </nav>
+  );
+}
+
+/** Mobile floating "Add expense". Hidden on the expense form itself so it can't cover Save. */
+export function AddExpenseFab() {
+  const pathname = usePathname();
+  if (pathname.includes("/expenses")) return null;
+  const match = /^\/groups\/([0-9a-f-]{36})/i.exec(pathname);
+  const href = match ? `/groups/${match[1]}/expenses/new` : "/expenses/new";
+  return (
+    <Link
+      href={href}
+      aria-label="Add expense"
+      className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 grid size-14 place-items-center rounded-2xl bg-accent text-accent-fg shadow-lg shadow-black/40 md:hidden"
+    >
+      <Plus className="size-6" />
+    </Link>
   );
 }

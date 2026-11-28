@@ -23,7 +23,65 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "group_members": {
+            "expense_splits": {
+                  Row: {
+                    "expense_id": string,"share_paise": number,"user_id": string,"weight": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expense_id": string,"share_paise": number,"user_id": string,"weight"?: number | null
+                  }
+                  Update: {
+                    "expense_id"?: string,"share_paise"?: number,"user_id"?: string,"weight"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_splits_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_splits_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount_paise": number,"category": string,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"note": string | null,"paid_by": string,"spent_at": string,"split_type": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"category"?: string,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"paid_by": string,"spent_at"?: string,"split_type": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"category"?: string,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"paid_by"?: string,"spent_at"?: string,"split_type"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_paid_by_fkey"
+      columns: ["paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_members": {
                   Row: {
                     "group_id": string,"joined_at": string,"role": string,"user_id": string
                   }
@@ -89,7 +147,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_group":
+            "_write_splits":
+{ Args: { "p_amount": number,"p_expense": string,"p_group": string,"p_paid_by": string,"p_splits": Json }; Returns: undefined
+                           },
+"add_expense":
+{ Args: { "p_amount": number,"p_category"?: string,"p_group": string,"p_note"?: string,"p_paid_by": string,"p_spent_at"?: string,"p_split_type": string,"p_splits": Json,"p_title": string }; Returns: string
+                           },
+"create_group":
 { Args: { "p_icon"?: string,"p_name": string }; Returns: string
                            },
 "generate_invite_code":
@@ -109,8 +173,14 @@ isOneToOne: false
 "regenerate_invite":
 { Args: { "p_group": string }; Returns: string
                            },
+"set_expense_deleted":
+{ Args: { "p_deleted": boolean,"p_expense": string }; Returns: undefined
+                           },
 "shares_group_with":
 { Args: { "other": string }; Returns: boolean
+                           },
+"update_expense":
+{ Args: { "p_amount": number,"p_category": string,"p_expense": string,"p_note": string,"p_paid_by": string,"p_spent_at": string,"p_split_type": string,"p_splits": Json,"p_title": string }; Returns: undefined
                            },
 "update_group":
 { Args: { "p_group": string,"p_icon": string,"p_name": string }; Returns: undefined

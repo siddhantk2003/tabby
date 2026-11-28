@@ -1,17 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Receipt } from "lucide-react";
+import { ArrowLeft, Plus, Receipt } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { requireProfile } from "@/lib/auth";
+import { ExpenseList } from "@/components/expense-list";
+import { listGroupExpenses } from "@/lib/data/expenses";
 import { getGroup } from "@/lib/data/groups";
 import { InviteCard } from "./invite-card";
-import { LiveMembers } from "./live-members";
+import { LiveGroup } from "./live-group";
+import { UndoDeleteBanner } from "./undo-banner";
 
-export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   const { id } = await params;
+  const { deleted } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [{ user }, group] = await Promise.all([requireProfile(), getGroup(id)]);
+  const [{ user }, group, expenses] = await Promise.all([requireProfile(), getGroup(id), listGroupExpenses(id)]);
   if (!group) notFound();
 
   const me = group.group_members.find((m) => m.user_id === user.id);
@@ -19,12 +29,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div>
-      <LiveMembers groupId={group.id} />
+      <LiveGroup groupId={group.id} />
+      {deleted && /^[0-9a-f-]{36}$/i.test(deleted) && <UndoDeleteBanner groupId={group.id} expenseId={deleted} />}
       <Link href="/groups" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
         <ArrowLeft className="size-4" /> Groups
       </Link>
 
-      <div className="mt-4 flex items-center gap-4">
+      <div className="mt-4 flex flex-wrap items-center gap-4">
         <span className="grid size-14 place-items-center rounded-2xl bg-surface text-3xl">{group.icon}</span>
         <div className="min-w-0">
           <h1 className="truncate text-3xl font-bold tracking-tight">{group.name}</h1>
@@ -32,18 +43,31 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             {count} {count === 1 ? "friend" : "friends"}
           </p>
         </div>
+        <Link
+          href={`/groups/${group.id}/expenses/new`}
+          className="ml-auto flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 font-semibold text-accent-fg"
+        >
+          <Plus className="size-4" /> Add expense
+        </Link>
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-card bg-surface p-8 text-center">
-          <Receipt className="mx-auto size-8 text-muted" />
-          <p className="mt-3 font-semibold">No expenses yet</p>
-          <p className="mt-1 text-sm text-muted">
-            {count === 1
-              ? "Invite your friends first, then start adding expenses."
-              : "Adding expenses is coming next."}
-          </p>
-        </section>
+        {expenses.length === 0 ? (
+          <section className="self-start rounded-card bg-surface p-8 text-center">
+            <Receipt className="mx-auto size-8 text-muted" />
+            <p className="mt-3 font-semibold">No expenses yet</p>
+            <p className="mt-1 text-sm text-muted">
+              {count === 1
+                ? "Invite your friends, then add the first expense."
+                : "Add the first one. Someone always pays for the cab."}
+            </p>
+          </section>
+        ) : (
+          <section className="self-start rounded-card bg-surface p-5">
+            <p className="mb-2 font-semibold">Expenses</p>
+            <ExpenseList expenses={expenses} me={user.id} groupId={group.id} />
+          </section>
+        )}
 
         <div className="space-y-4">
           <InviteCard

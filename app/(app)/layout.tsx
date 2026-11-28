@@ -1,7 +1,7 @@
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
-import { BottomNav, SidebarNav } from "@/components/nav";
+import { AddExpenseFab, BottomNav, SidebarNav } from "@/components/nav";
 import { requireProfile } from "@/lib/auth";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">{children}</main>
+      <AddExpenseFab />
       <BottomNav />
     </div>
   );

@@ -16,13 +16,12 @@ export default async function OverviewPage() {
           <h1 className="text-3xl font-bold tracking-tight">Hey, {firstName}</h1>
           <p className="mt-1 text-muted">Big plans. Small tabs. Let&apos;s keep it that way.</p>
         </div>
-        <button
-          disabled
-          title="Coming in milestone 3"
-          className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 font-semibold text-accent-fg disabled:opacity-60"
+        <Link
+          href="/expenses/new"
+          className="hidden items-center gap-2 rounded-xl bg-accent px-4 py-2.5 font-semibold text-accent-fg md:flex"
         >
           <Plus className="size-4" /> Add expense
-        </button>
+        </Link>
       </div>
 
       <section className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">

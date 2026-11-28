@@ -70,7 +70,7 @@ activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- f
 - `pairwise_debts` for the Friends page (net between me and each friend across groups)
 
 **RPCs (security definer, membership-checked)**
-`create_group`, `preview_invite(code)`, `join_group(invite_code)`, `update_group`, `add_expense(...)`, `update_expense`, `delete_expense`, `record_settlement`, `regenerate_invite`
+`create_group`, `preview_invite(code)`, `join_group(invite_code)`, `update_group`, `add_expense(...)`, `update_expense`, `set_expense_deleted` (delete + undo), `record_settlement`, `regenerate_invite`
 
 **RLS:** a row is visible/writable only if `auth.uid()` is in `group_members` for its `group_id`. Profiles are readable by people who share a group.
 
@@ -102,7 +102,7 @@ public/         manifest.webmanifest, icons
 ## 8. Milestones
 1. ✅ **Setup:** Next.js, Tailwind theme tokens from the Framer design, Supabase project, auth, profiles
 2. ✅ **Groups:** create, invite link, join, members
-3. **Expenses:** add/edit/delete with the 4 split types, plus the RPC and its tests
+3. ✅ **Expenses:** add/edit/delete with the 4 split types, plus the RPC and its tests
 4. **Balances & Overview:** views, the dashboard matching Framer, realtime
 5. **Settle up:** min transfers, UPI link, record settlement, activity feed
 6. **Polish:** PWA install, mobile layout, receipts upload, empty states

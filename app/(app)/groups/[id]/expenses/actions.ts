@@ -1,0 +1,77 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { CATEGORIES } from "@/lib/categories";
+import { computeSplit, SplitError, type SplitInput, type SplitType } from "@/lib/split";
+import { createClient } from "@/lib/supabase/server";
+
+export type ExpenseDraft = {
+  groupId: string;
+  expenseId?: string;
+  title: string;
+  amountPaise: number;
+  paidBy: string;
+  splitType: SplitType;
+  inputs: SplitInput[]; // see lib/split.ts for what `value` means per type
+  category: string;
+  spentAt: string; // YYYY-MM-DD
+  note: string;
+};
+
+const SPLIT_TYPES: SplitType[] = ["equal", "exact", "percent", "shares"];
+
+/**
+ * Recompute splits on the server from the raw inputs (never trust client-computed shares),
+ * then write through the RPC, which re-validates everything in Postgres.
+ */
+export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | void> {
+  const title = d.title.trim();
+  if (!title) return { error: "What was it for?" };
+  if (title.length > 80) return { error: "Keep the description under 80 characters." };
+  if (!SPLIT_TYPES.includes(d.splitType)) return { error: "Pick how to split it." };
+  if (!CATEGORIES.some((c) => c.id === d.category)) return { error: "Pick a category." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.spentAt)) return { error: "Pick a date." };
+
+  let splits;
+  try {
+    splits = computeSplit(d.amountPaise, d.splitType, d.inputs);
+  } catch (e) {
+    if (e instanceof SplitError) return { error: e.message };
+    return { error: "Check the amount." };
+  }
+
+  const p_splits = splits.map((s) => ({
+    user_id: s.userId,
+    share_paise: s.sharePaise,
+    weight: d.splitType === "equal" ? null : d.inputs.find((i) => i.userId === s.userId)!.value,
+  }));
+  const common = {
+    p_title: title,
+    p_amount: d.amountPaise,
+    p_paid_by: d.paidBy,
+    p_split_type: d.splitType,
+    p_splits,
+    p_category: d.category,
+    p_spent_at: d.spentAt,
+    p_note: d.note.trim(),
+  };
+
+  const supabase = await createClient();
+  const { error } = d.expenseId
+    ? await supabase.rpc("update_expense", { p_expense: d.expenseId, ...common })
+    : await supabase.rpc("add_expense", { p_group: d.groupId, ...common });
+  if (error) return { error: "Couldn't save that expense. Try again." };
+
+  revalidatePath("/", "layout");
+  redirect(`/groups/${d.groupId}`);
+}
+
+export async function setExpenseDeleted(groupId: string, expenseId: string, deleted: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_expense_deleted", { p_expense: expenseId, p_deleted: deleted });
+  if (error) return { error: "Couldn't do that. Try again." };
+  revalidatePath("/", "layout");
+  if (deleted) redirect(`/groups/${groupId}?deleted=${expenseId}`);
+  redirect(`/groups/${groupId}`);
+}
