@@ -1,30 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
+import type { ExpenseRow } from "@/lib/expense-math";
 import type { SplitType } from "@/lib/split";
 
-export type ExpenseRow = {
-  id: string;
-  title: string;
-  amountPaise: number;
-  paidBy: string;
-  paidByName: string;
-  category: string;
-  spentAt: string;
-  splitType: SplitType;
-  note: string | null;
-  receiptPath: string | null;
-  splits: { userId: string; sharePaise: number; weight: number | null }[];
-  /** People whose share is paid back (per-share payment or covered by a lump payment). The payer is implicit. */
-  paidUserIds: string[];
-  /** How each paid share was paid, for confirm / undo buttons. */
-  sharePayments: Record<string, { settlementId: string; confirmed: boolean; viaLump: boolean }>;
-};
-
-/** Shares still owed to the payer, and how many of them are marked paid. */
-export function shareProgress(e: ExpenseRow) {
-  const owed = e.splits.filter((s) => s.userId !== e.paidBy && s.sharePaise > 0);
-  const paid = owed.filter((s) => e.paidUserIds.includes(s.userId));
-  return { total: owed.length, paid: paid.length };
-}
+export type { ExpenseRow };
+export { myDelta, shareProgress } from "@/lib/expense-math";
 
 const SELECT =
   "id, title, amount_paise, paid_by, category, spent_at, split_type, note, receipt_path, payer:profiles!expenses_paid_by_fkey(name), expense_splits(user_id, share_paise, weight), share_payments:settlements!settlements_expense_id_fkey(id, from_user, deleted_at, confirmed_at), allocations:settlement_allocations(user_id, amount_paise, settlement:settlements(id, deleted_at, to_user, confirmed_at))";
@@ -104,20 +83,6 @@ export async function getExpense(id: string): Promise<(ExpenseRow & { groupId: s
   if (!data) return null;
   const raw = data as unknown as Raw & { group_id: string };
   return { ...toRow(raw), groupId: raw.group_id };
-}
-
-/**
- * What this expense still means for `me`, after shares marked paid back:
- * positive = others still owe me for it, negative = I still owe for it, 0 = settled.
- */
-export function myDelta(e: ExpenseRow, me: string): number {
-  if (e.paidBy === me) {
-    return e.splits
-      .filter((s) => s.userId !== me && !e.paidUserIds.includes(s.userId))
-      .reduce((sum, s) => sum + s.sharePaise, 0);
-  }
-  const mine = e.splits.find((s) => s.userId === me);
-  return mine && !e.paidUserIds.includes(me) ? -mine.sharePaise : 0;
 }
 
 export type RecentExpense = ExpenseRow & { groupId: string; groupName: string };

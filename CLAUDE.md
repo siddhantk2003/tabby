@@ -38,7 +38,7 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Supabase clients live in `lib/supabase/{client,server,middleware}.ts`. Data-reading helpers live in `lib/data/`.
 - Realtime: always subscribe via `subscribeAuthed` (`lib/supabase/realtime.ts`). A plain `.channel().subscribe()` can connect as `anon`, and RLS then silently drops every event.
 - RLS changes need a pgTAP test in `supabase/tests/` (act as users via `request.jwt.claims`).
-- Pure logic (`money`, `split`, `settle`) lives in `lib/` with Vitest tests alongside.
+- Pure logic (`money`, `split`, `settle`, `expense-math`, `expense-filter`, `summary`, `csv`, `offline-queue`) lives in `lib/` with Vitest tests alongside. Browser code must import pure helpers from these, not from `lib/data/*` (server-only).
 - Mobile-first: sidebar on desktop, bottom tab bar + floating "Add expense" on mobile.
 - Multi-column CSS grids use `grid-cols-1` and `minmax(0,…)` tracks; plain `2fr_1fr` lets long content push the page wider than a phone screen.
 - Receipts: private `receipts` bucket, path `<group_id>/<random>.<ext>`. Storage RLS checks group membership from the first folder. The browser uploads directly, then `set_expense_receipt` attaches it.
@@ -67,5 +67,6 @@ npm run db:types        # regenerate lib/database.types.ts after a migration
 - Local emails (magic links) land in Mailpit: http://127.0.0.1:54324
 - Seeded demo logins: riya / arjun / neha / kabir `.test@example.com` (Riya has a UPI ID).
 - Studio: http://127.0.0.1:54323
-- `.env.local` holds `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `supabase status`. See `.env.example`.
+- `.env.local` holds `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `supabase status`, plus server-only `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`. See `.env.example`.
+- Receipt cleanup: `GET /api/cron/cleanup-receipts` with `Authorization: Bearer $CRON_SECRET` (daily via `vercel.json`). Uses the service-role client in `lib/supabase/admin.ts` (server-only; never import it from client code or user-facing actions).
 - Google sign-in locally needs `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` in `supabase/.env`.

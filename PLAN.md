@@ -112,4 +112,6 @@ public/         manifest.webmanifest, icons
 
 **Done after milestone 6:** offline mode (view saved pages, add expenses offline with automatic, duplicate-safe sync).
 
+**Also done:** search & filters, CSV export, spending summary, abandoned-receipt cleanup, saved-copy age banner, member removal, payment edits.
+
 **Later:** receipt OCR, recurring expenses, push notifications, CSV export, categories analytics.

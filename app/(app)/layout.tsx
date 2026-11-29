@@ -34,7 +34,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">
-        <OfflineSync userId={user.id} />
+        {/* renderedAt: per-request render time, used to spot pages served from the phone's saved copies */}
+        <OfflineSync userId={user.id} renderedAt={Date.now()} />
         {children}
       </main>
       <AddExpenseFab />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { myDelta, shareProgress, type ExpenseRow } from "./expenses";
+import { myDelta, shareProgress, type ExpenseRow } from "./expense-math";
 
 const e = (paidUserIds: string[]): ExpenseRow => ({
   id: "e", title: "Dinner", amountPaise: 900, paidBy: "p", paidByName: "P", category: "food",

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Plus, Receipt } from "lucide-react";
+import { ArrowLeft, Download, PieChart, Plus, Receipt } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { requireProfile } from "@/lib/auth";
-import { ExpenseList } from "@/components/expense-list";
+import { FilterableExpenseList } from "@/components/filterable-expense-list";
 import { getGroupBalances } from "@/lib/data/balances";
 import { listGroupExpenses } from "@/lib/data/expenses";
 import { formatPaise } from "@/lib/money";
@@ -86,7 +86,12 @@ export default async function GroupPage({
         ) : (
           <section className="self-start rounded-card bg-surface p-5">
             <p className="mb-2 font-semibold">Expenses</p>
-            <ExpenseList expenses={expenses} me={user.id} groupId={group.id} />
+            <FilterableExpenseList
+              expenses={expenses}
+              me={user.id}
+              groupId={group.id}
+              people={group.group_members.map((m) => ({ id: m.user_id, name: m.profiles?.name ?? "Someone" }))}
+            />
           </section>
         )}
 
@@ -135,6 +140,23 @@ export default async function GroupPage({
             >
               Settle up
             </Link>
+          )}
+          {expenses.length > 0 && (
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href={`/groups/${group.id}/summary`}
+                className="flex items-center justify-center gap-2 rounded-xl bg-surface px-3 py-2.5 text-sm hover:text-accent"
+              >
+                <PieChart className="size-4" /> Summary
+              </Link>
+              <a
+                href={`/groups/${group.id}/export`}
+                download
+                className="flex items-center justify-center gap-2 rounded-xl bg-surface px-3 py-2.5 text-sm hover:text-accent"
+              >
+                <Download className="size-4" /> Export CSV
+              </a>
+            </div>
           )}
           <LeaveGroupButton groupId={group.id} myNet={myNet} />
         </div>

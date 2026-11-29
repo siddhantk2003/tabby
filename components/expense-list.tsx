@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Paperclip } from "lucide-react";
 import { categoryIcon } from "@/lib/categories";
-import type { ExpenseRow } from "@/lib/data/expenses";
-import { myDelta, shareProgress } from "@/lib/data/expenses";
+import type { ExpenseRow } from "@/lib/expense-math";
+import { myDelta, shareProgress } from "@/lib/expense-math";
 import { formatPaise, formatSigned } from "@/lib/money";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });

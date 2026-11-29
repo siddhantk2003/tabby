@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { ReceiptView } from "@/components/receipt-view";
 import { CATEGORIES, categoryIcon } from "@/lib/categories";
-import type { ExpenseRow } from "@/lib/data/expenses";
+import type { ExpenseRow } from "@/lib/expense-math";
 import { bpToInput, formatPaise } from "@/lib/money";
 
 const SPLIT_LABEL = { equal: "Split equally", exact: "Exact amounts", percent: "By percentage", shares: "By shares" };

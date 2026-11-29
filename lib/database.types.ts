@@ -337,6 +337,11 @@ isOneToOne: false
               "i_owe": number,"net": number,"owed_to_me": number
             }[]
                            },
+"orphan_receipts":
+{ Args: { "p_limit"?: number }; Returns: {
+              "name": string
+            }[]
+                           },
 "preview_invite":
 { Args: { "p_code": string }; Returns: {
               "already_member": boolean,"group_id": string,"icon": string,"member_count": number,"name": string

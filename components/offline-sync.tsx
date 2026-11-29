@@ -8,6 +8,7 @@ import { CloudUpload, LogIn, Loader2, RotateCcw, Trash2, WifiOff } from "lucide-
 import { formatPaise } from "@/lib/money";
 import { clearError, isNetworkError, mine, OfflineError, removeItem, syncQueue, type QueuedExpense } from "@/lib/offline-queue";
 import { localKV, notifyQueueChanged, QUEUE_EVENT } from "@/lib/offline-store";
+import { timeAgo } from "@/lib/activity-text";
 import { isInstalledApp, isIOS } from "@/lib/platform";
 import { useOnline } from "@/lib/use-online";
 import { syncExpense, type ExpenseDraft } from "@/app/(app)/groups/[id]/expenses/actions";
@@ -17,7 +18,10 @@ import { syncExpense, type ExpenseDraft } from "@/app/(app)/groups/[id]/expenses
  * saved on this phone without signal as soon as it can (on load, when back online, when the
  * app comes to the foreground).
  */
-export function OfflineSync({ userId }: { userId: string }) {
+/** A page rendered longer ago than this when it loads must be a copy saved on the phone. */
+const STALE_MS = 10 * 60 * 1000;
+
+export function OfflineSync({ userId, renderedAt }: { userId: string; renderedAt: number }) {
   const online = useOnline();
   const router = useRouter();
   const [items, setItems] = useState<QueuedExpense<ExpenseDraft>[]>([]);
@@ -25,6 +29,8 @@ export function OfflineSync({ userId }: { userId: string }) {
   const [signedOut, setSignedOut] = useState(false);
   // Safari (not the Home Screen app) deletes a site's stored data after ~7 days without use.
   const [iosBrowser, setIosBrowser] = useState(false);
+  // Set when this page came from the phone's saved copies (see STALE_MS).
+  const [savedCopyAt, setSavedCopyAt] = useState<number | null>(null);
   const pathname = usePathname();
   const busy = useRef(false);
 
@@ -65,6 +71,13 @@ export function OfflineSync({ userId }: { userId: string }) {
     }
   }, []);
 
+  // Only on a full page load: the layout stays mounted across in-app navigation, so checking
+  // later would wrongly flag fresh pages.
+  useEffect(() => {
+    if (Date.now() - renderedAt > STALE_MS) setSavedCopyAt(renderedAt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     setIosBrowser(isIOS() && !isInstalledApp());
     // Ask the browser not to clear our saved pages and queued expenses under storage pressure.
@@ -93,20 +106,33 @@ export function OfflineSync({ userId }: { userId: string }) {
     else document.documentElement.dataset.offline = "";
   }, [online, sync]);
 
-  if (online && items.length === 0) return null;
+  if (online && items.length === 0 && !savedCopyAt) return null;
 
   const waiting = items.filter((i) => !i.error);
   const failed = items.filter((i) => i.error);
 
   return (
     <div className="mb-4 space-y-2">
+      {online && savedCopyAt && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-surface-2 px-4 py-3 text-sm">
+          <p className="text-muted">
+            Showing a copy saved on this phone <span className="text-fg">{timeAgo(new Date(savedCopyAt).toISOString())}</span>.
+          </p>
+          <button type="button" onClick={() => location.reload()} className="text-xs font-semibold text-accent">
+            Refresh
+          </button>
+        </div>
+      )}
+
       {!online && (
         <div role="status" className="flex items-start gap-3 rounded-card bg-surface-2 px-4 py-3 text-sm">
           <WifiOff className="mt-0.5 size-4 shrink-0 text-muted" />
           <p>
             <span className="font-semibold">You&apos;re offline.</span>{" "}
             <span className="text-muted">
-              Showing what this phone saved on your last visit. You can still add expenses; they&apos;ll sync when
+              Showing what this phone saved
+              {savedCopyAt ? ` ${timeAgo(new Date(savedCopyAt).toISOString())}` : " on your last visit"}. You can
+              still add expenses; they&apos;ll sync when
               you&apos;re back online. Settling up, marking paid and editing need a connection.
             </span>
           </p>
