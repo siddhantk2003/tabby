@@ -176,6 +176,7 @@ export function UpiPayButton({
           {(stage === "ask" || stage === "no-app") && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button
+                data-needs-online
                 type="button"
                 disabled={pending}
                 onClick={markPaid}

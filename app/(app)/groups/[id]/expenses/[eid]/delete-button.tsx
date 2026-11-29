@@ -16,7 +16,7 @@ export function DeleteExpenseButton({ groupId, expenseId }: { groupId: string; e
   }, [armed]);
 
   return (
-    <button
+    <button data-needs-online
       type="button"
       disabled={pending}
       onClick={() => {

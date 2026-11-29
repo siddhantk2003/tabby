@@ -110,4 +110,6 @@ public/         manifest.webmanifest, icons
 5. ✅ **Settle up:** min transfers, UPI link, record settlement, activity feed
 6. ✅ **Polish:** Friends page, PWA install (manifest + generated icons), mobile layout fixes, receipts upload, empty states
 
+**Done after milestone 6:** offline mode (view saved pages, add expenses offline with automatic, duplicate-safe sync).
+
 **Later:** receipt OCR, recurring expenses, push notifications, CSV export, categories analytics.

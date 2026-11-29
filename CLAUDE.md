@@ -38,6 +38,12 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Multi-column CSS grids use `grid-cols-1` and `minmax(0,…)` tracks; plain `2fr_1fr` lets long content push the page wider than a phone screen.
 - Receipts: private `receipts` bucket, path `<group_id>/<random>.<ext>`. Storage RLS checks group membership from the first folder. The browser uploads directly, then `set_expense_receipt` attaches it.
 - Don't run `next build` in the project folder while `npm run dev` is running (both use `.next`).
+- **Offline mode**:
+  - `public/sw.js` (hand-written service worker, production builds only; in dev the app unregisters it). Pages are network-first with a saved copy; each saved page's `/_next/static` files are saved too, or the page crashes offline. Never-saved pages redirect to `/offline`. Bump `VERSION` in `sw.js` when changing caching rules.
+  - `WarmOfflinePages` (on the Overview) saves every group's page, Add expense and Settle up in the background, and again whenever a new service worker takes over.
+  - New expenses carry a `clientId`; `add_expense(..., p_client_id)` returns the existing expense on a repeat, so retries and offline sync can't duplicate. Offline, `ExpenseForm` queues to localStorage (`lib/offline-queue.ts`, per user) and `OfflineSync` (in the app layout) sends the queue on load / back online / app foregrounded via `syncExpense`.
+  - Buttons that call the server get `data-needs-online`; CSS disables them while `<html data-offline>`. Mark new server-calling buttons the same way.
+  - Test offline behaviour with `npm run build` + the `prod` launch config, then stop the server to simulate no signal.
 
 ## Design
 Follow the Framer project "tabby" (Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.

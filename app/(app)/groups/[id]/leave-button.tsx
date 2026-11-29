@@ -22,7 +22,7 @@ export function LeaveGroupButton({ groupId, myNet }: { groupId: string; myNet: n
 
   return (
     <div className="text-center">
-      <button
+      <button data-needs-online
         type="button"
         disabled={pending}
         onClick={() => {

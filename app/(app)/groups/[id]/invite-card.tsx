@@ -64,7 +64,7 @@ export function InviteCard({
           <Share2 className="size-4" /> Share link
         </button>
         {isOwner && (
-          <button
+          <button data-needs-online
             onClick={regenerate}
             disabled={pending}
             aria-label="Make a new invite link"

@@ -115,13 +115,13 @@ function ShareRow({
 
         {/* The person who owes: mark paid, or undo their own per-share payment. */}
         {isMe && !p && (
-          <button type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
             onClick={() => run(() => setSharePaid(groupId, expenseId, share.userId, true))}>
             {pending ? "…" : "I paid"}
           </button>
         )}
         {isMe && p && !p.viaLump && !p.confirmed && (
-          <button type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-fg`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-fg`}
             onClick={() => run(() => setSharePaid(groupId, expenseId, share.userId, false))}>
             {pending ? "…" : "Undo"}
           </button>
@@ -131,11 +131,11 @@ function ShareRow({
       {/* The person who paid the bill: confirm it arrived, or reject it. */}
       {iPayerPending && p && (
         <div className="mt-2 flex gap-2 pl-11">
-          <button type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
             onClick={() => run(() => confirmSettlement(p.settlementId))}>
             Confirm
           </button>
-          <button type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-negative`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-negative`}
             title="You didn't get this money"
             onClick={() => run(() => (p.viaLump ? undoSettlement(groupId, p.settlementId) : setSharePaid(groupId, expenseId, share.userId, false)))}>
             Not received

@@ -17,7 +17,7 @@ export default async function NewExpensePage({ params }: { params: Promise<{ id:
         <ArrowLeft className="size-4" /> {group.name}
       </Link>
       <h1 className="mt-4 mb-8 text-3xl font-bold tracking-tight">Add expense</h1>
-      <ExpenseForm groupId={group.id} members={members} me={user.id} />
+      <ExpenseForm groupId={group.id} groupName={group.name} members={members} me={user.id} />
     </div>
   );
 }

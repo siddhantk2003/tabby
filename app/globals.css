@@ -28,3 +28,11 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans);
 }
+
+/* Offline: buttons that need the server are greyed out and can't be tapped.
+   <OfflineSync> sets data-offline on <html>; components mark buttons with data-needs-online. */
+html[data-offline] [data-needs-online] {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
+}

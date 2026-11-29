@@ -28,6 +28,7 @@ function randomName() {
 
 /** Upload a receipt photo into the group's folder. Returns the storage path. */
 export async function uploadReceipt(groupId: string, file: File): Promise<string> {
+  if (!navigator.onLine) throw new Error("You're offline. Add the receipt from Edit once you're back online.");
   if (!file.type.startsWith("image/")) throw new Error("Pick a photo of the receipt.");
 
   const small = await compress(file);

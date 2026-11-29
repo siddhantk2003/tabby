@@ -28,7 +28,7 @@ export function ProfileForm({ name, upiId, email }: { name: string; upiId: strin
       </div>
       {state.error && <p role="alert" className="text-sm text-negative">{state.error}</p>}
       {state.saved && !state.error && <p role="status" className="text-sm text-positive">Saved.</p>}
-      <button disabled={pending}
+      <button data-needs-online disabled={pending}
         className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-accent-fg disabled:opacity-60">
         {pending ? "Saving…" : "Save"}
       </button>

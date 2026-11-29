@@ -18,6 +18,8 @@ export type ExpenseDraft = {
   spentAt: string; // YYYY-MM-DD
   note: string;
   receiptPath: string | null;
+  /** Set on new expenses; the server ignores repeats with the same id (safe retries, offline sync). */
+  clientId?: string;
 };
 
 const SPLIT_TYPES: SplitType[] = ["equal", "exact", "percent", "shares"];
@@ -26,7 +28,7 @@ const SPLIT_TYPES: SplitType[] = ["equal", "exact", "percent", "shares"];
  * Recompute splits on the server from the raw inputs (never trust client-computed shares),
  * then write through the RPC, which re-validates everything in Postgres.
  */
-export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | void> {
+async function writeExpense(d: ExpenseDraft): Promise<{ error: string } | { id: string }> {
   const title = d.title.trim();
   if (!title) return { error: "What was it for?" };
   if (title.length > 80) return { error: "Keep the description under 80 characters." };
@@ -64,7 +66,11 @@ export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | 
     const { error } = await supabase.rpc("update_expense", { p_expense: expenseId, ...common });
     if (error) return { error: "Couldn't save that expense. Try again." };
   } else {
-    const { data, error } = await supabase.rpc("add_expense", { p_group: d.groupId, ...common });
+    const { data, error } = await supabase.rpc("add_expense", {
+      p_group: d.groupId,
+      ...common,
+      p_client_id: d.clientId,
+    });
     if (error) return { error: "Couldn't save that expense. Try again." };
     expenseId = data;
   }
@@ -76,9 +82,31 @@ export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | 
     p_path: d.receiptPath as string,
   });
   if (receiptError) return { error: "Saved, but the receipt couldn't be attached. Try again from Edit." };
+  return { id: expenseId! };
+}
 
+export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | void> {
+  const res = await writeExpense(d);
+  if ("error" in res) return res;
   revalidatePath("/", "layout");
   redirect(`/groups/${d.groupId}`);
+}
+
+/** Used to send expenses saved offline. Same checks as saveExpense, but no redirect. */
+export async function syncExpense(d: ExpenseDraft): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (d.expenseId || !d.clientId) return { ok: false, error: "Only new expenses can be saved offline." };
+  const res = await writeExpense(d);
+  if ("error" in res) {
+    return {
+      ok: false,
+      error:
+        res.error === "Couldn't save that expense. Try again."
+          ? "The server didn't accept this. Someone may have left the group, or you may no longer be in it."
+          : res.error,
+    };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 export async function setExpenseDeleted(groupId: string, expenseId: string, deleted: boolean) {

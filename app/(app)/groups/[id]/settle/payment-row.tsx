@@ -47,18 +47,18 @@ export function PaymentRow({
       </div>
       {iReceived && !payment.confirmed && (
         <div className="mt-2 flex gap-2">
-          <button type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-accent text-accent-fg`}
             onClick={() => start(async () => { await confirmSettlement(payment.id); })}>
             Confirm
           </button>
-          <button type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-negative`}
+          <button data-needs-online type="button" disabled={pending} className={`${btn} bg-surface-2 text-muted hover:text-negative`}
             onClick={() => start(async () => { await undoSettlement(groupId, payment.id); })}>
             Not received
           </button>
         </div>
       )}
       {iSent && !payment.confirmed && (
-        <button type="button" disabled={pending} className="mt-1 text-xs text-muted hover:text-negative disabled:opacity-60"
+        <button data-needs-online type="button" disabled={pending} className="mt-1 text-xs text-muted hover:text-negative disabled:opacity-60"
           onClick={() => start(async () => { await undoSettlement(groupId, payment.id); })}>
           {pending ? "Undoing…" : "Undo"}
         </button>

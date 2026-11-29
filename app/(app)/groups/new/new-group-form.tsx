@@ -31,7 +31,7 @@ export function NewGroupForm() {
         <input type="hidden" name="icon" value={icon} />
         <div className="mt-2 flex flex-wrap gap-2">
           {ICONS.map((i) => (
-            <button
+            <button data-needs-online
               key={i}
               type="button"
               aria-label={`Use ${i}`}
@@ -53,7 +53,7 @@ export function NewGroupForm() {
         </p>
       )}
 
-      <button
+      <button data-needs-online
         disabled={pending}
         className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-accent-fg disabled:opacity-60"
       >

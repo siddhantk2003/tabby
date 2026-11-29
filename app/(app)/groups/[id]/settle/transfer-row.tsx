@@ -73,7 +73,7 @@ export function TransferRow({
               }
             />
           )}
-          <button
+          <button data-needs-online
             type="button"
             onClick={() => setOpen(true)}
             className="flex items-center gap-2 rounded-xl bg-bg px-3 py-2 text-sm hover:text-accent"
@@ -101,7 +101,7 @@ export function TransferRow({
               className="w-full rounded-lg border border-line bg-bg py-2 pr-3 pl-6 text-sm outline-none focus:border-accent"
             />
           </div>
-          <button
+          <button data-needs-online
             type="button"
             disabled={pending || typed === null}
             onClick={save}
@@ -109,7 +109,7 @@ export function TransferRow({
           >
             {pending ? "Saving…" : "Record"}
           </button>
-          <button type="button" onClick={() => setOpen(false)} className="px-2 py-2 text-sm text-muted hover:text-fg">
+          <button data-needs-online type="button" onClick={() => setOpen(false)} className="px-2 py-2 text-sm text-muted hover:text-fg">
             Cancel
           </button>
           {typed !== null && typed < amountPaise && (

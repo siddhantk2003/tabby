@@ -160,7 +160,7 @@ function OwePair({
               onMarkPaid={() => setSharesPaid(groupId, toPay.map((i) => ({ expenseId: i.expenseId, userId: i.from })))}
             />
           )}
-          <button type="button" disabled={pending} onClick={markAll}
+          <button data-needs-online type="button" disabled={pending} onClick={markAll}
             className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm hover:text-accent disabled:opacity-60">
             <Check className="size-4" /> {pending ? "Saving…" : "Mark all paid"}
           </button>
@@ -197,7 +197,7 @@ function ShareLine({ item, other, groupId, payable }: { item: ShareDebt; other: 
         />
       )}
       {payable && (
-        <button type="button" disabled={pending}
+        <button data-needs-online type="button" disabled={pending}
           onClick={() => start(async () => { await setSharePaid(groupId, item.expenseId, item.from, true); })}
           className="w-20 shrink-0 rounded-lg bg-accent px-2 py-1.5 text-xs font-semibold text-accent-fg disabled:opacity-60">
           {pending ? "…" : "I paid"}

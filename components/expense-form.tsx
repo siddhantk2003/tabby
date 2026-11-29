@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { ReceiptField } from "@/components/receipt-field";
 import { CATEGORIES } from "@/lib/categories";
 import { bpToInput, formatPaise, paiseToInput, parsePercent, parseRupees } from "@/lib/money";
 import { computeSplit, SplitError, type SplitInput, type SplitType } from "@/lib/split";
 import { saveExpense, type ExpenseDraft } from "@/app/(app)/groups/[id]/expenses/actions";
+import { enqueue, isNetworkError } from "@/lib/offline-queue";
+import { localKV, notifyQueueChanged } from "@/lib/offline-store";
 
 type Member = { id: string; name: string };
 
@@ -53,11 +56,13 @@ function initialFields(members: Member[], initial?: ExpenseInitial) {
 
 export function ExpenseForm({
   groupId,
+  groupName,
   members,
   me,
   initial,
 }: {
   groupId: string;
+  groupName: string;
   members: Member[];
   me: string;
   initial?: ExpenseInitial;
@@ -73,6 +78,9 @@ export function ExpenseForm({
   const [fields, setFields] = useState(() => initialFields(members, initial));
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  // One id per new expense, kept across retries, so the server never saves it twice.
+  const [clientId] = useState(() => (initial ? undefined : crypto.randomUUID()));
 
   const amountPaise = parseRupees(amount);
 
@@ -164,10 +172,32 @@ export function ExpenseForm({
       spentAt,
       note,
       receiptPath,
+      clientId,
     };
     startTransition(async () => {
-      const res = await saveExpense(draft);
-      if (res?.error) setError(res.error);
+      try {
+        const res = await saveExpense(draft);
+        if (res?.error) setError(res.error);
+      } catch (e) {
+        if (!isNetworkError(e)) throw e; // includes Next's redirect after a successful save
+        if (initial) {
+          setError("You're offline. Editing needs a connection; try again when you're back online.");
+          return;
+        }
+        // No signal: keep it on this phone and send it later (the banner shows it).
+        enqueue(localKV, {
+          clientId: clientId!,
+          userId: me,
+          groupId,
+          groupName,
+          title: title.trim(),
+          amountPaise,
+          draft, // a receipt uploaded before the signal dropped is already stored; keep it
+          queuedAt: Date.now(),
+        });
+        notifyQueueChanged();
+        router.push(`/groups/${groupId}`);
+      }
     });
   }
 

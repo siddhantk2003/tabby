@@ -77,6 +77,7 @@ export default async function EditExpensePage({
       <div className="mb-8">{status}</div>
       <ExpenseForm
         groupId={group.id}
+        groupName={group.name}
         members={members}
         me={user.id}
         initial={{

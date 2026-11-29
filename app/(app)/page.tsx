@@ -10,6 +10,7 @@ import { listRecentExpenses, myDelta } from "@/lib/data/expenses";
 import { listMyGroups } from "@/lib/data/groups";
 import { categoryIcon } from "@/lib/categories";
 import { formatPaise, formatSigned } from "@/lib/money";
+import { WarmOfflinePages } from "@/components/warm-offline-pages";
 import { LiveOverview } from "./live-overview";
 
 function startOfMonth() {
@@ -37,6 +38,16 @@ export default async function OverviewPage() {
   return (
     <div>
       <LiveOverview />
+      <WarmOfflinePages
+        urls={[
+          "/",
+          "/groups",
+          "/activity",
+          "/friends",
+          "/expenses/new",
+          ...groups.flatMap((g) => [`/groups/${g.id}`, `/groups/${g.id}/expenses/new`, `/groups/${g.id}/settle`]),
+        ]}
+      />
       <div className="flex items-center justify-between">
         <p className="text-xs tracking-widest text-muted uppercase">
           Your money, minus the drama

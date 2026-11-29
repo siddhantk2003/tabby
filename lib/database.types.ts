@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount_paise": number,"category": string,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"note": string | null,"paid_by": string,"receipt_path": string | null,"spent_at": string,"split_type": string,"title": string,"updated_at": string
+                    "amount_paise": number,"category": string,"client_id": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"note": string | null,"paid_by": string,"receipt_path": string | null,"spent_at": string,"split_type": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"category"?: string,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"paid_by": string,"receipt_path"?: string | null,"spent_at"?: string,"split_type": string,"title": string,"updated_at"?: string
+                    "amount_paise": number,"category"?: string,"client_id"?: string | null,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"note"?: string | null,"paid_by": string,"receipt_path"?: string | null,"spent_at"?: string,"split_type": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount_paise"?: number,"category"?: string,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"paid_by"?: string,"receipt_path"?: string | null,"spent_at"?: string,"split_type"?: string,"title"?: string,"updated_at"?: string
+                    "amount_paise"?: number,"category"?: string,"client_id"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"note"?: string | null,"paid_by"?: string,"receipt_path"?: string | null,"spent_at"?: string,"split_type"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -300,7 +300,7 @@ isOneToOne: false
 { Args: { "p_amount": number,"p_expense": string,"p_group": string,"p_paid_by": string,"p_splits": Json }; Returns: undefined
                            },
 "add_expense":
-{ Args: { "p_amount": number,"p_category"?: string,"p_group": string,"p_note"?: string,"p_paid_by": string,"p_spent_at"?: string,"p_split_type": string,"p_splits": Json,"p_title": string }; Returns: string
+{ Args: { "p_amount": number,"p_category"?: string,"p_client_id"?: string,"p_group": string,"p_note"?: string,"p_paid_by": string,"p_spent_at"?: string,"p_split_type": string,"p_splits": Json,"p_title": string }; Returns: string
                            },
 "can_edit_expense":
 { Args: { "p_expense": string }; Returns: boolean

@@ -8,7 +8,7 @@ export function UndoDeleteBanner({ groupId, expenseId }: { groupId: string; expe
   return (
     <div role="status" className="mb-4 flex items-center justify-between rounded-card bg-surface-2 px-4 py-3 text-sm">
       Expense deleted.
-      <button disabled={pending} onClick={() => start(async () => { await setExpenseDeleted(groupId, expenseId, false); })}
+      <button data-needs-online disabled={pending} onClick={() => start(async () => { await setExpenseDeleted(groupId, expenseId, false); })}
         className="font-semibold text-accent disabled:opacity-60">
         {pending ? "Restoring…" : "Undo"}
       </button>
