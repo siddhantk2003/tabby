@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { safeNext } from "@/lib/safe-next";
 import { Logo } from "@/components/logo";
 import { LoginForm } from "./login-form";
@@ -26,6 +27,11 @@ export default async function LoginPage({
           </p>
         )}
         <LoginForm next={safeNext(next)} />
+        <p className="mt-8 text-center text-xs text-muted">
+          By signing in you agree to our{" "}
+          <Link href="/terms" className="underline hover:text-fg">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline hover:text-fg">Privacy policy</Link>.
+        </p>
       </div>
     </main>
   );

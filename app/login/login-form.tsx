@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+/**
+ * Email sign-in links need a real email service in production (Supabase's built-in email only
+ * reaches the project's own team), so they're off unless NEXT_PUBLIC_ENABLE_EMAIL_LOGIN=true.
+ * Locally, emails land in Mailpit, so .env.local turns it on.
+ */
+const EMAIL_LOGIN = process.env.NEXT_PUBLIC_ENABLE_EMAIL_LOGIN === "true";
+
 export function LoginForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -61,6 +68,8 @@ export function LoginForm({ next }: { next: string }) {
         Continue with Google
       </button>
 
+      {EMAIL_LOGIN && (
+        <>
       <div className="flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         or
@@ -89,6 +98,8 @@ export function LoginForm({ next }: { next: string }) {
           {status === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
       </form>
+        </>
+      )}
 
       {status === "error" && (
         <p role="alert" className="text-sm text-negative">

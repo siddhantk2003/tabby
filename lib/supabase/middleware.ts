@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/api/cron"]; // cron routes check their own secret
+const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/privacy", "/terms", "/api/cron"]; // cron routes check their own secret
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
