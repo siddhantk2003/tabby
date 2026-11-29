@@ -125,16 +125,11 @@ export function OfflineSync({ userId, renderedAt }: { userId: string; renderedAt
       )}
 
       {!online && (
-        <div role="status" className="flex items-start gap-3 rounded-card bg-surface-2 px-4 py-3 text-sm">
-          <WifiOff className="mt-0.5 size-4 shrink-0 text-muted" />
+        <div role="status" className="flex items-center gap-2 rounded-card bg-surface-2 px-4 py-2.5 text-sm">
+          <WifiOff className="size-4 shrink-0 text-muted" />
           <p>
-            <span className="font-semibold">You&apos;re offline.</span>{" "}
-            <span className="text-muted">
-              Showing what this phone saved
-              {savedCopyAt ? ` ${timeAgo(new Date(savedCopyAt).toISOString())}` : " on your last visit"}. You can
-              still add expenses; they&apos;ll sync when
-              you&apos;re back online. Settling up, marking paid and editing need a connection.
-            </span>
+            <span className="font-semibold">You&apos;re offline</span>
+            <span className="text-muted"> · you can still add expenses</span>
           </p>
         </div>
       )}
