@@ -53,6 +53,10 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 ## Design
 Follow the Framer project "tabby" (Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.
 
+**Logo**: the "split rupee coin" (design export: gold ₹ coin torn in two on a `#2A1E17` tile) + "tabby" wordmark in Fredoka SemiBold. Source of truth is `lib/logo-svg.ts` (the ₹ is a path from Inter Bold, since Fredoka has no ₹). Use `<Logo>` / `<LogoMark>` (`components/logo.tsx`). App icons and iPhone launch screens (`public/splash/*`, listed in `app/layout.tsx` metadata) are generated files: change `lib/logo-svg.ts`, then run `npm run icons` and commit `public/icons/*` and `public/splash/*`. Page transitions show `app/(app)/loading.tsx` (pulsing coin, after 150ms).
+
+**Fonts**: Plus Jakarta Sans (UI) and Fredoka (wordmark only) via `next/font`. Their CSS variables must be on `<html>` (the theme tokens live on `:root`); on `<body>` they silently fall back to the system font.
+
 ## Commands
 Local dev needs Docker running.
 ```bash

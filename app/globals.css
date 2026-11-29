@@ -17,6 +17,8 @@
   --color-negative: #f08a5d;
   --radius-card: 1rem;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-jakarta), sans-serif; /* logo wordmark */
+  --color-logo-tile: #2a1e17; /* from the logo design; matches lib/logo-svg.ts LOGO_COLORS.tile */
 }
 
 html {
@@ -35,4 +37,23 @@ html[data-offline] [data-needs-online] {
   opacity: 0.4;
   pointer-events: none;
   cursor: not-allowed;
+}
+
+/* In-app loading state (app/(app)/loading.tsx): fade in after 150ms, then a gentle pulse. */
+.tabby-loading {
+  animation: tabby-appear 200ms ease-out 150ms both;
+}
+.tabby-loading-coin {
+  animation: tabby-pulse 1.2s ease-in-out 350ms infinite;
+}
+@keyframes tabby-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tabby-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabby-loading-coin { animation: none; }
 }

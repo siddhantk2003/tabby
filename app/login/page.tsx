@@ -12,7 +12,7 @@ export default async function LoginPage({
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <Logo className="mb-10" />
+        <Logo size="lg" className="mb-10" />
         <h1 className="text-3xl font-bold tracking-tight">Split the bill.<br />Not the friendship.</h1>
         <p className="mt-2 mb-8 text-muted">Sign in to start a tab with your friends.</p>
         {reason === "signed-out" && (

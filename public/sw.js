@@ -7,7 +7,7 @@
  *    A failed RSC fetch makes Next.js do a full page load, which lands in the rules above.
  *  - signing out (POST /auth/signout) wipes saved pages: they contain that person's data.
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const STATIC = `tabby-static-${VERSION}`;
 const PAGES = `tabby-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";

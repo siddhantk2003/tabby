@@ -23,7 +23,7 @@ export default async function JoinPage({
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        <Logo className="mb-10 justify-center" />
+        <Logo size="lg" className="mb-10 justify-center" />
         {invite ? (
           <>
             <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-surface text-4xl">

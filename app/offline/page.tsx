@@ -9,7 +9,7 @@ export default function OfflinePage() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        <Logo className="mb-10 justify-center" />
+        <Logo size="lg" className="mb-10 justify-center" />
         <WifiOff className="mx-auto size-10 text-muted" />
         <h1 className="mt-4 text-2xl font-bold tracking-tight">You&apos;re offline</h1>
         <p className="mt-2 text-muted">

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:types": "supabase gen types typescript --local > lib/database.types.ts"
+    "db:types": "supabase gen types typescript --local > lib/database.types.ts",
+    "icons": "node --experimental-strip-types scripts/generate-icons.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
