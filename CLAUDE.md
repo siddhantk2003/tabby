@@ -7,6 +7,7 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Next.js (App Router) + TypeScript (strict) + Tailwind + shadcn/ui, installable as a PWA
 - Supabase: Postgres, Auth (Google + magic link), Realtime, Storage, RLS
 - Vitest for unit tests. Hosted on Vercel.
+- Production: Supabase in Mumbai (ap-south-1), so Vercel functions run in `bom1` (`vercel.json` `regions`). Keep them in the same region; a US region makes every page several times slower.
 
 ## Hard rules
 - **Money is integer paise** (`bigint` in DB, `number` in TS, always whole). Never store or compute rupees as floats. Convert only at the UI edge via `lib/money.ts`. Format with `Intl.NumberFormat('en-IN')`.
