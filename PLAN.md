@@ -50,7 +50,7 @@ Supabase
 ## 4. Data model
 ```sql
 profiles        (id uuid pk → auth.users, name, avatar_url, upi_id, created_at)
-groups          (id, name, icon, invite_code unique, created_by, created_at, archived_at)
+groups          (id, name, icon, invite_code unique, created_by, created_at, archived_at, deleted_at)
 group_members   (group_id, user_id, role ['owner'|'member'], joined_at)  pk(group_id,user_id)
 expenses        (id, group_id, paid_by, amount_paise bigint >0, title, category,
                  split_type ['equal'|'exact'|'percent'|'shares'], spent_at date,
@@ -73,7 +73,7 @@ activity        (id, group_id, actor_id, kind, payload jsonb, created_at)   -- f
 - `pairwise_debts` for the Friends page (net between me and each friend across groups)
 
 **RPCs (security definer, membership-checked)**
-`create_group`, `preview_invite(code)`, `join_group(invite_code)`, `update_group`, `add_expense(...)`, `update_expense`, `set_expense_deleted` (delete + undo), `leave_group` (only when settled; owner hands over; last one out archives), `record_settlement`, `regenerate_invite`
+`create_group`, `preview_invite(code)`, `join_group(invite_code)`, `update_group` (any member), `delete_group` (owner, everyone settled; soft via `groups.deleted_at`), `add_expense(...)`, `update_expense`, `set_expense_deleted` (delete + undo), `leave_group` (only when settled; owner hands over; last one out archives), `record_settlement`, `regenerate_invite`
 
 **RLS:** a row is visible/writable only if `auth.uid()` is in `group_members` for its `group_id`. Editing or deleting an expense is further limited to the group owner and the person who paid. Profiles are readable by people who share a group.
 

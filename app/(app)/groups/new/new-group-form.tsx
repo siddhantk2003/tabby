@@ -1,9 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { GROUP_ICONS as ICONS } from "@/lib/group-icons";
 import { createGroup, type FormState } from "../actions";
-
-const ICONS = ["🎒", "🏖️", "🏔️", "🍕", "☕", "🏠", "🎉", "🚗", "✈️", "🍻"];
 
 export function NewGroupForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(createGroup, {});

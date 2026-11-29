@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, PieChart, Plus, Receipt } from "lucide-react";
+import { ArrowLeft, Download, Pencil, PieChart, Plus, Receipt } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { requireProfile } from "@/lib/auth";
 import { FilterableExpenseList } from "@/components/filterable-expense-list";
@@ -51,7 +51,16 @@ export default async function GroupPage({
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <span className="grid size-14 place-items-center rounded-2xl bg-surface text-3xl">{group.icon}</span>
         <div className="min-w-0">
-          <h1 className="truncate text-3xl font-bold tracking-tight">{group.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="truncate text-3xl font-bold tracking-tight">{group.name}</h1>
+            <Link
+              href={`/groups/${group.id}/edit`}
+              aria-label="Edit group"
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface hover:text-fg"
+            >
+              <Pencil className="size-4" />
+            </Link>
+          </div>
           <p className="text-sm text-muted">
             {count} {count === 1 ? "friend" : "friends"}
             {myNet !== 0 && (

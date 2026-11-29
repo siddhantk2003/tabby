@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"created_by": string,"icon": string,"id": string,"invite_code": string,"name": string
+                    "archived_at": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"icon": string,"id": string,"invite_code": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"created_by": string,"icon"?: string,"id"?: string,"invite_code": string,"name": string
+                    "archived_at"?: string | null,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"icon"?: string,"id"?: string,"invite_code": string,"name": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string,"icon"?: string,"id"?: string,"invite_code"?: string,"name"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"icon"?: string,"id"?: string,"invite_code"?: string,"name"?: string
                   }
                   Relationships: [
                     {
@@ -313,6 +313,9 @@ isOneToOne: false
                            },
 "create_group":
 { Args: { "p_icon"?: string,"p_name": string }; Returns: string
+                           },
+"delete_group":
+{ Args: { "p_group": string }; Returns: undefined
                            },
 "generate_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
