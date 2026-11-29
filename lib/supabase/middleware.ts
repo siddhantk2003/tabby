@@ -31,7 +31,11 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
 
-  if (!user && !isPublic) {
+  // Server actions answer "signed out" themselves (so offline sync can tell it apart from
+  // other failures and keep the queued expense); don't redirect them to the login page.
+  const isServerAction = request.method === "POST" && request.headers.has("next-action");
+
+  if (!user && !isPublic && !isServerAction) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", path + request.nextUrl.search);

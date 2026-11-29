@@ -59,7 +59,7 @@ export function mine(kv: KV, userId: string) {
 /** Thrown by a sender when the network is unreachable: stop and retry later. */
 export class OfflineError extends Error {}
 
-export type SendResult = { ok: true } | { ok: false; error: string };
+export type SendResult = { ok: true } | { ok: false; error: string } | { ok: false; authExpired: true };
 
 /**
  * Send this user's waiting expenses, oldest first.
@@ -71,7 +71,7 @@ export async function syncQueue(
   kv: KV,
   userId: string,
   send: (item: QueuedExpense) => Promise<SendResult>,
-): Promise<{ sent: number; failed: number; offline: boolean }> {
+): Promise<{ sent: number; failed: number; offline: boolean; authExpired?: boolean }> {
   let sent = 0;
   let failed = 0;
   const pending = mine(kv, userId)
@@ -89,6 +89,9 @@ export async function syncQueue(
     if (res.ok) {
       removeItem(kv, item.clientId);
       sent++;
+    } else if ("authExpired" in res) {
+      // Signed out: nothing is wrong with the expense. Keep everything and wait for sign-in.
+      return { sent, failed, offline: false, authExpired: true };
     } else {
       write(kv, readQueue(kv).map((i) => (i.clientId === item.clientId ? { ...i, error: res.error } : i)));
       failed++;

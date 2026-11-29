@@ -7,6 +7,7 @@ import { ShareStatus } from "@/components/share-status";
 import { requireProfile } from "@/lib/auth";
 import { getExpense } from "@/lib/data/expenses";
 import { getGroup } from "@/lib/data/groups";
+import { getNames } from "@/lib/data/profiles";
 import { LiveGroup } from "../../live-group";
 import { DeleteExpenseButton } from "./delete-button";
 
@@ -27,7 +28,11 @@ export default async function EditExpensePage({
   // Same rule as can_edit_expense() in the database, which is what actually enforces it.
   const owner = group.group_members.find((m) => m.role === "owner");
   const canEdit = expense.paidBy === user.id || owner?.user_id === user.id;
-  const nameOf = new Map(members.map((m) => [m.id, m.name]));
+  // Include people in this expense who have since left the group.
+  const nameOf = new Map([
+    ...(await getNames([expense.paidBy, ...expense.splits.map((s) => s.userId)])),
+    ...members.map((m) => [m.id, m.name] as const),
+  ]);
 
   const status = (
     <ShareStatus
@@ -78,7 +83,13 @@ export default async function EditExpensePage({
       <ExpenseForm
         groupId={group.id}
         groupName={group.name}
-        members={members}
+        members={[
+          ...members,
+          // People in this expense who have since left (shown, but their share can't change).
+          ...[...new Set([expense.paidBy, ...expense.splits.map((s) => s.userId)])]
+            .filter((id) => !members.some((m) => m.id === id))
+            .map((id) => ({ id, name: nameOf.get(id) ?? "Someone", former: true })),
+        ]}
         me={user.id}
         initial={{
           expenseId: expense.id,

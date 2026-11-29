@@ -61,6 +61,15 @@ describe("offline queue", () => {
     expect(readQueue(kv)).toHaveLength(1);
   });
 
+  it("pauses without marking anything failed when signed out", async () => {
+    const kv = memory();
+    enqueue(kv, item("a", "me", 1));
+    enqueue(kv, item("b", "me", 2));
+    const r = await syncQueue(kv, "me", async () => ({ ok: false, authExpired: true }));
+    expect(r.authExpired).toBe(true);
+    expect(readQueue(kv).map((i) => [i.clientId, i.error ?? null])).toEqual([["a", null], ["b", null]]);
+  });
+
   it("survives corrupt storage", () => {
     const kv = memory();
     kv.set("tabby:offline-expenses", "{not json");

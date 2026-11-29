@@ -293,7 +293,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "_unlink_stale_share_payments":
+            "_allocate_settlement":
+{ Args: { "p_settlement": string }; Returns: undefined
+                           },
+"_unlink_stale_share_payments":
 { Args: { "p_expense": string }; Returns: undefined
                            },
 "_write_splits":
@@ -313,6 +316,9 @@ isOneToOne: false
                            },
 "generate_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"in_my_groups_history":
+{ Args: { "other": string }; Returns: boolean
                            },
 "is_group_member":
 { Args: { "gid": string }; Returns: boolean
@@ -345,6 +351,9 @@ isOneToOne: false
 "regenerate_invite":
 { Args: { "p_group": string }; Returns: string
                            },
+"remove_member":
+{ Args: { "p_group": string,"p_user": string }; Returns: undefined
+                           },
 "set_expense_deleted":
 { Args: { "p_deleted": boolean,"p_expense": string }; Returns: undefined
                            },
@@ -368,6 +377,9 @@ isOneToOne: false
                            },
 "update_group":
 { Args: { "p_group": string,"p_icon": string,"p_name": string }; Returns: undefined
+                           },
+"update_settlement":
+{ Args: { "p_amount": number,"p_settlement": string }; Returns: undefined
                            }
           }
           Enums: {

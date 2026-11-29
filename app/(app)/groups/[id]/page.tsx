@@ -10,6 +10,7 @@ import { formatPaise } from "@/lib/money";
 import { getGroup } from "@/lib/data/groups";
 import { InviteCard } from "./invite-card";
 import { LeaveGroupButton } from "./leave-button";
+import { RemoveMemberButton } from "./remove-member-button";
 import { LiveGroup } from "./live-group";
 import { UndoDeleteBanner } from "./undo-banner";
 
@@ -111,6 +112,9 @@ export default async function GroupPage({
                       </p>
                       {m.role === "owner" && <p className="text-xs text-muted">owner</p>}
                     </div>
+                    {me?.role === "owner" && m.user_id !== user.id && net === 0 && (
+                      <RemoveMemberButton groupId={group.id} userId={m.user_id} name={m.profiles?.name ?? "them"} />
+                    )}
                     <div className="text-right">
                       <p className="text-xs text-muted">{net > 0 ? "gets back" : net < 0 ? "owes" : "settled up"}</p>
                       {net !== 0 && (

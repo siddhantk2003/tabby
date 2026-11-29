@@ -40,3 +40,13 @@ export async function confirmSettlement(settlementId: string): Promise<{ error?:
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function editSettlement(settlementId: string, amount: string): Promise<{ error?: string }> {
+  const amountPaise = parseRupees(amount);
+  if (amountPaise === null) return { error: "Enter a valid amount." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_settlement", { p_settlement: settlementId, p_amount: amountPaise });
+  if (error) return { error: "Couldn't change that payment. Try again." };
+  revalidatePath("/", "layout");
+  return {};
+}

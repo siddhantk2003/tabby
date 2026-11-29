@@ -3,8 +3,8 @@ export type ActivityItem = {
   id: string;
   kind:
     | "expense_added" | "expense_edited" | "expense_deleted" | "expense_restored"
-    | "settlement_added" | "settlement_deleted"
-    | "member_joined" | "member_left";
+    | "settlement_added" | "settlement_edited" | "settlement_deleted"
+    | "member_joined" | "member_left" | "member_removed";
   actorId: string | null;
   actorName: string | null;
   title: string | null;
@@ -13,6 +13,9 @@ export type ActivityItem = {
   payerName: string | null;
   payeeId: string | null;
   payeeName: string | null;
+  /** The other person for member_removed. */
+  subjectId?: string | null;
+  subjectName?: string | null;
   groupId: string;
   groupName: string;
   expenseId: string | null;
@@ -31,9 +34,11 @@ export function describe(a: ActivityItem, me: string): string {
     case "expense_deleted": return `${actor} deleted ${t}`;
     case "expense_restored": return `${actor} restored ${t}`;
     case "settlement_added": return `${who(a.payerId, a.payerName)} paid ${whom(a.payeeId, a.payeeName)}`;
+    case "settlement_edited": return `${actor} changed a payment to ${whom(a.payeeId, a.payeeName)}`;
     case "settlement_deleted": return `${actor} undid a payment to ${whom(a.payeeId, a.payeeName)}`;
     case "member_joined": return `${actor} joined`;
     case "member_left": return `${actor} left`;
+    case "member_removed": return `${actor} removed ${whom(a.subjectId ?? null, a.subjectName ?? null)}`;
   }
 }
 

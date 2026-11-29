@@ -11,7 +11,8 @@ import { saveExpense, type ExpenseDraft } from "@/app/(app)/groups/[id]/expenses
 import { enqueue, isNetworkError } from "@/lib/offline-queue";
 import { localKV, notifyQueueChanged } from "@/lib/offline-store";
 
-type Member = { id: string; name: string };
+/** `former`: has left the group but is part of this (older) expense. */
+type Member = { id: string; name: string; former?: boolean };
 
 export type ExpenseInitial = {
   expenseId: string;
@@ -79,6 +80,9 @@ export function ExpenseForm({
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  // Someone in this expense has left the group: their share can't change, so the money is locked.
+  const formerNames = members.filter((m) => m.former).map((m) => m.name);
+  const moneyLocked = formerNames.length > 0;
   // One id per new expense, kept across retries, so the server never saves it twice.
   const [clientId] = useState(() => (initial ? undefined : crypto.randomUUID()));
 
@@ -175,16 +179,7 @@ export function ExpenseForm({
       clientId,
     };
     startTransition(async () => {
-      try {
-        const res = await saveExpense(draft);
-        if (res?.error) setError(res.error);
-      } catch (e) {
-        if (!isNetworkError(e)) throw e; // includes Next's redirect after a successful save
-        if (initial) {
-          setError("You're offline. Editing needs a connection; try again when you're back online.");
-          return;
-        }
-        // No signal: keep it on this phone and send it later (the banner shows it).
+      const keepOnPhone = () => {
         enqueue(localKV, {
           clientId: clientId!,
           userId: me,
@@ -196,6 +191,24 @@ export function ExpenseForm({
           queuedAt: Date.now(),
         });
         notifyQueueChanged();
+      };
+      try {
+        const res = await saveExpense(draft);
+        if (res?.authExpired && !initial) {
+          // Signed out: keep it, sign in, and it syncs on its own afterwards.
+          keepOnPhone();
+          router.push(`/login?reason=signed-out&next=${encodeURIComponent(`/groups/${groupId}`)}`);
+        } else if (res?.error) {
+          setError(res.error);
+        }
+      } catch (e) {
+        if (!isNetworkError(e)) throw e; // includes Next's redirect after a successful save
+        if (initial) {
+          setError("You're offline. Editing needs a connection; try again when you're back online.");
+          return;
+        }
+        // No signal: keep it on this phone and send it later (the banner shows it).
+        keepOnPhone();
         router.push(`/groups/${groupId}`);
       }
     });
@@ -216,7 +229,7 @@ export function ExpenseForm({
           <label htmlFor="amount" className="text-sm text-muted">Amount</label>
           <div className="relative mt-2">
             <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted">₹</span>
-            <input id="amount" required inputMode="decimal" placeholder="0" value={amount}
+            <input id="amount" required inputMode="decimal" placeholder="0" value={amount} disabled={moneyLocked}
               onChange={(e) => setAmount(e.target.value)} className={`${input} pl-8 text-lg font-semibold`} />
           </div>
         </div>
@@ -225,7 +238,7 @@ export function ExpenseForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="paidBy" className="text-sm text-muted">Paid by</label>
-          <select id="paidBy" value={paidBy} onChange={(e) => setPaidBy(e.target.value)} className={`mt-2 ${input}`}>
+          <select id="paidBy" value={paidBy} disabled={moneyLocked} onChange={(e) => setPaidBy(e.target.value)} className={`mt-2 ${input} disabled:opacity-60`}>
             {members.map((m) => (
               <option key={m.id} value={m.id}>{m.id === me ? `${m.name} (you)` : m.name}</option>
             ))}
@@ -252,7 +265,18 @@ export function ExpenseForm({
         </div>
       </fieldset>
 
-      <fieldset className="rounded-card bg-surface p-4">
+      {moneyLocked && (
+        <p role="note" className="rounded-xl bg-surface-2 px-4 py-3 text-sm">
+          <span className="font-semibold">Amount, payer and split are locked.</span>{" "}
+          <span className="text-muted">
+            {formerNames.join(" and ")} {formerNames.length === 1 ? "has" : "have"} left the group, so their share
+            can&apos;t change. You can still edit the description, category, date, note and receipt. To change the
+            money, delete this expense and add a new one.
+          </span>
+        </p>
+      )}
+
+      <fieldset disabled={moneyLocked} className="rounded-card bg-surface p-4 disabled:opacity-70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <legend className="font-semibold">Split</legend>
           <div role="tablist" className="flex rounded-xl bg-surface-2 p-1">
@@ -281,6 +305,7 @@ export function ExpenseForm({
                 <Avatar name={m.name} />
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {m.name}{m.id === me && <span className="text-muted"> (you)</span>}
+                  {m.former && <span className="text-xs text-muted"> · left the group</span>}
                 </span>
                 {splitType !== "equal" && (
                   <div className="relative w-28">

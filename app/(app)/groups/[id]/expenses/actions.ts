@@ -28,7 +28,7 @@ const SPLIT_TYPES: SplitType[] = ["equal", "exact", "percent", "shares"];
  * Recompute splits on the server from the raw inputs (never trust client-computed shares),
  * then write through the RPC, which re-validates everything in Postgres.
  */
-async function writeExpense(d: ExpenseDraft): Promise<{ error: string } | { id: string }> {
+async function writeExpense(d: ExpenseDraft): Promise<{ error: string; authExpired?: true } | { id: string }> {
   const title = d.title.trim();
   if (!title) return { error: "What was it for?" };
   if (title.length > 80) return { error: "Keep the description under 80 characters." };
@@ -61,6 +61,10 @@ async function writeExpense(d: ExpenseDraft): Promise<{ error: string } | { id: 
   };
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You've been signed out. Sign in again to save this.", authExpired: true };
   let expenseId = d.expenseId;
   if (expenseId) {
     const { error } = await supabase.rpc("update_expense", { p_expense: expenseId, ...common });
@@ -85,7 +89,7 @@ async function writeExpense(d: ExpenseDraft): Promise<{ error: string } | { id: 
   return { id: expenseId! };
 }
 
-export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | void> {
+export async function saveExpense(d: ExpenseDraft): Promise<{ error: string; authExpired?: true } | void> {
   const res = await writeExpense(d);
   if ("error" in res) return res;
   revalidatePath("/", "layout");
@@ -93,9 +97,12 @@ export async function saveExpense(d: ExpenseDraft): Promise<{ error: string } | 
 }
 
 /** Used to send expenses saved offline. Same checks as saveExpense, but no redirect. */
-export async function syncExpense(d: ExpenseDraft): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function syncExpense(
+  d: ExpenseDraft,
+): Promise<{ ok: true } | { ok: false; error: string } | { ok: false; authExpired: true }> {
   if (d.expenseId || !d.clientId) return { ok: false, error: "Only new expenses can be saved offline." };
   const res = await writeExpense(d);
+  if ("authExpired" in res && res.authExpired) return { ok: false, authExpired: true };
   if ("error" in res) {
     return {
       ok: false,

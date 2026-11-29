@@ -49,3 +49,17 @@ export async function leaveGroup(groupId: string): Promise<{ error: string } | v
   revalidatePath("/", "layout");
   redirect("/groups");
 }
+
+export async function removeMember(groupId: string, userId: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_member", { p_group: groupId, p_user: userId });
+  if (error) {
+    return {
+      error: error.message.includes("settled")
+        ? "They need to be settled up first."
+        : "Couldn't remove them. Try again.",
+    };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}

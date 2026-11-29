@@ -17,6 +17,11 @@ suite("describe", () => {
     expect(describe(p, "b")).toBe("Aarav paid you");
     expect(describe(p, "a")).toBe("You paid Bo");
   });
+  it("describes removals and edited payments", () => {
+    expect(describe({ ...base, kind: "member_removed", subjectId: "q", subjectName: "Qasim" }, "z")).toBe("Aarav removed Qasim");
+    expect(describe({ ...base, kind: "member_removed", subjectId: "z", subjectName: "Zed" }, "z")).toBe("Aarav removed you");
+    expect(describe({ ...base, kind: "settlement_edited", payeeId: "b", payeeName: "Bo" }, "a")).toBe("You changed a payment to Bo");
+  });
   it("falls back when a name is hidden", () => {
     expect(describe({ ...base, actorName: null }, "z")).toBe("Someone added “Dinner”");
   });

@@ -5,6 +5,7 @@ import { requireProfile } from "@/lib/auth";
 import { getGroupBalances } from "@/lib/data/balances";
 import { listGroupExpenses } from "@/lib/data/expenses";
 import { getGroup } from "@/lib/data/groups";
+import { getNames } from "@/lib/data/profiles";
 import { listGroupSettlements } from "@/lib/data/settlements";
 import { capToOwed, debtsByPair, suggestTransfers, unpaidShares } from "@/lib/settle";
 import { ExpenseByExpense } from "./expense-by-expense";
@@ -39,7 +40,10 @@ export default async function SettlePage({
       { id: m.user_id, name: m.profiles?.name ?? "Someone", upiId: m.profiles?.upi_id ?? null },
     ]),
   );
-  const nameOf = (uid: string) => (uid === user.id ? "You" : people.get(uid)?.name ?? "Someone");
+  // People in old payments may have left; fetch their names too.
+  const former = await getNames(payments.flatMap((p) => [p.fromUser, p.toUser]).filter((u) => !people.has(u)));
+  const nameOf = (uid: string) =>
+    uid === user.id ? "You" : people.get(uid)?.name ?? former.get(uid) ?? "Someone";
 
   const transfers = suggestTransfers(balances);
   const pairs = debtsByPair(unpaidShares(expenses));
@@ -138,6 +142,7 @@ export default async function SettlePage({
                 payment={p}
                 fromLabel={nameOf(p.fromUser)}
                 toLabel={p.toUser === user.id ? "you" : nameOf(p.toUser)}
+                toName={people.get(p.toUser)?.name ?? former.get(p.toUser) ?? "They"}
                 iSent={p.fromUser === user.id}
                 iReceived={p.toUser === user.id}
               />

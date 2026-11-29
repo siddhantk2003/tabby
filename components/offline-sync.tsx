@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CloudUpload, Loader2, RotateCcw, Trash2, WifiOff } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CloudUpload, LogIn, Loader2, RotateCcw, Trash2, WifiOff } from "lucide-react";
 import { formatPaise } from "@/lib/money";
 import { clearError, isNetworkError, mine, OfflineError, removeItem, syncQueue, type QueuedExpense } from "@/lib/offline-queue";
 import { localKV, notifyQueueChanged, QUEUE_EVENT } from "@/lib/offline-store";
+import { isInstalledApp, isIOS } from "@/lib/platform";
 import { useOnline } from "@/lib/use-online";
 import { syncExpense, type ExpenseDraft } from "@/app/(app)/groups/[id]/expenses/actions";
 
@@ -19,6 +22,10 @@ export function OfflineSync({ userId }: { userId: string }) {
   const router = useRouter();
   const [items, setItems] = useState<QueuedExpense<ExpenseDraft>[]>([]);
   const [syncing, setSyncing] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
+  // Safari (not the Home Screen app) deletes a site's stored data after ~7 days without use.
+  const [iosBrowser, setIosBrowser] = useState(false);
+  const pathname = usePathname();
   const busy = useRef(false);
 
   const reload = useCallback(() => setItems(mine(localKV, userId) as QueuedExpense<ExpenseDraft>[]), [userId]);
@@ -36,6 +43,7 @@ export function OfflineSync({ userId }: { userId: string }) {
           throw e;
         }
       });
+      setSignedOut(!!res.authExpired);
       if (res.sent > 0) router.refresh();
     } finally {
       busy.current = false;
@@ -55,6 +63,12 @@ export function OfflineSync({ userId }: { userId: string }) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
       caches.keys().then((keys) => keys.filter((k) => k.startsWith("tabby-")).forEach((k) => caches.delete(k)));
     }
+  }, []);
+
+  useEffect(() => {
+    setIosBrowser(isIOS() && !isInstalledApp());
+    // Ask the browser not to clear our saved pages and queued expenses under storage pressure.
+    navigator.storage?.persist?.().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -99,13 +113,41 @@ export function OfflineSync({ userId }: { userId: string }) {
         </div>
       )}
 
+      {signedOut && waiting.length > 0 && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-negative/10 px-4 py-3 text-sm">
+          <p>
+            <span className="font-semibold">You&apos;ve been signed out.</span>{" "}
+            <span className="text-muted">Sign in again and your saved expenses will sync. Nothing is lost.</span>
+          </p>
+          <Link
+            href={`/login?reason=signed-out&next=${encodeURIComponent(pathname)}`}
+            className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-fg"
+          >
+            <LogIn className="size-3.5" /> Sign in
+          </Link>
+        </div>
+      )}
+
       {waiting.length > 0 && (
         <div role="status" className="rounded-card bg-accent/10 px-4 py-3 text-sm">
           <p className="flex items-center gap-2 font-semibold">
             {syncing ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4 text-accent" />}
             {waiting.length} {waiting.length === 1 ? "expense" : "expenses"} saved on this phone,{" "}
-            {syncing ? "syncing…" : online ? "waiting to sync" : "will sync when you're online"}
+            {syncing
+              ? "syncing…"
+              : signedOut
+                ? "will sync after you sign in"
+                : online
+                  ? "waiting to sync"
+                  : "will sync when you're online"}
           </p>
+          {iosBrowser && (
+            <p className="mt-2 rounded-lg bg-bg/40 px-3 py-2 text-xs">
+              On iPhone, Safari may delete expenses saved on this phone if you don&apos;t open tabby for about a
+              week. Open it again when you have signal, or add it to your Home Screen (Share → Add to Home Screen),
+              where this doesn&apos;t happen.
+            </p>
+          )}
           <ul className="mt-2 space-y-1 text-muted">
             {waiting.map((i) => (
               <li key={i.clientId} className="flex justify-between gap-3">
