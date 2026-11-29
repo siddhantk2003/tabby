@@ -63,6 +63,7 @@ export default async function EditExpensePage({
           names={nameOf}
           me={user.id}
           ownerName={owner?.profiles?.name ?? "the owner"}
+          ownerId={owner?.user_id}
           status={status}
         />
       </div>

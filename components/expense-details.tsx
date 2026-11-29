@@ -14,12 +14,14 @@ export function ExpenseDetails({
   names,
   me,
   ownerName,
+  ownerId,
   status,
 }: {
   expense: ExpenseRow;
   names: Map<string, string>;
   me: string;
   ownerName: string;
+  ownerId?: string;
   /** "Paid back" card, shown right after the summary. */
   status?: React.ReactNode;
 }) {
@@ -80,8 +82,9 @@ export function ExpenseDetails({
 
       <p className="flex items-center justify-center gap-2 text-center text-xs text-muted">
         <Lock className="size-3.5" />
-        Only {expense.paidBy === me ? "you" : names.get(expense.paidBy) ?? "the payer"} or {ownerName} (group owner) can edit
-        this.
+        {expense.paidBy === ownerId
+          ? `Only ${ownerName} (who paid, and owns the group) can edit this.`
+          : `Only ${names.get(expense.paidBy) ?? "the payer"} or ${ownerName} (group owner) can edit this.`}
       </p>
     </div>
   );

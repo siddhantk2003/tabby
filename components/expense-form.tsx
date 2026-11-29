@@ -50,7 +50,9 @@ function initialFields(members: Member[], initial?: ExpenseInitial) {
     included[m.id] = initial ? !!s : true;
     exact[m.id] = initial?.splitType === "exact" && s?.weight != null ? paiseToInput(s.weight) : "";
     percent[m.id] = initial?.splitType === "percent" && s?.weight != null ? bpToInput(s.weight) : "";
-    shares[m.id] = initial?.splitType === "shares" && s?.weight != null ? String(s.weight) : "1";
+    // New expense: everyone gets 1 share. Editing: keep the saved shares, and people who weren't
+    // in the expense start at 0 (defaulting them to 1 would quietly add them on save).
+    shares[m.id] = !initial ? "1" : s ? (initial.splitType === "shares" && s.weight != null ? String(s.weight) : "1") : "0";
   }
   return { included, exact, percent, shares };
 }
@@ -276,7 +278,7 @@ export function ExpenseForm({
         </p>
       )}
 
-      <fieldset disabled={moneyLocked} className="rounded-card bg-surface p-4 disabled:opacity-70">
+      <fieldset disabled={moneyLocked} className="min-w-0 rounded-card bg-surface p-4 disabled:opacity-70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <legend className="font-semibold">Split</legend>
           <div role="tablist" className="flex rounded-xl bg-surface-2 p-1">
