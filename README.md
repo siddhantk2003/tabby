@@ -2,6 +2,8 @@
 
 **Your money, minus the drama.** Split trip and outing expenses with friends: who paid, who owes, and the fewest payments to settle up.
 
+**Live:** https://tabby-lovat-rho.vercel.app
+
 tabby is a Splitwise-style web app for small friend groups, made for India. Everything is in rupees, paying back is a UPI tap away, and it keeps working when you lose signal halfway up a mountain. It installs to your home screen like a native app.
 
 ## Features
@@ -151,4 +153,4 @@ Receipt scanning (OCR), recurring expenses, push notifications, and spending ins
 
 ---
 
-[PLAN.md](PLAN.md) has the full architecture, data model and milestone history. [CLAUDE.md](CLAUDE.md) has the conventions for working on the code.
+[CLAUDE.md](CLAUDE.md) has the conventions for working on the code.

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 tabby is a Splitwise-style web app for splitting trip and outing expenses among friends.
-Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)**. Read it before starting a feature and keep it updated when decisions change.
+Full architecture, data model, routes and milestones are in **PLAN.md** (local only, not committed). Read it before starting a feature and keep it updated when decisions change.
 
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind + shadcn/ui, installable as a PWA
