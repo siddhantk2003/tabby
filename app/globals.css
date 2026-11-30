@@ -23,6 +23,8 @@
 
 html {
   color-scheme: dark;
+  /* No double-tap zoom (also removes the tap delay). */
+  touch-action: manipulation;
 }
 
 body {

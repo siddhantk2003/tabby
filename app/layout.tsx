@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Plus_Jakarta_Sans } from "next/font/google";
 import { IPHONE_SPLASHES, splashFile } from "@/lib/logo-svg";
+import { NoZoom } from "@/components/no-zoom";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -36,6 +37,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#111111",
   viewportFit: "cover", // lets the bottom nav use env(safe-area-inset-bottom) on notched phones
+  // App-like: no pinch zoom, and no auto-zoom when tapping into a text field.
+  // iPhone ignores userScalable for pinch, so <NoZoom> blocks that gesture too.
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
@@ -45,7 +50,10 @@ export default function RootLayout({
     // Font variables go on <html>: the theme tokens (--font-sans etc.) are defined on :root,
     // and a var() there can only see variables defined on the same element or above.
     <html lang="en" className={`${jakarta.variable} ${fredoka.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <NoZoom />
+        {children}
+      </body>
     </html>
   );
 }
