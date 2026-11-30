@@ -13,8 +13,8 @@ export type GroupSummary = {
 /** Groups the current user belongs to (RLS limits rows), newest first, with my net in each. */
 export async function listMyGroups(): Promise<GroupSummary[]> {
   const supabase = await createClient();
-  const [{ data: { user } }, groups] = await Promise.all([
-    supabase.auth.getUser(),
+  const [{ data: auth }, groups] = await Promise.all([
+    supabase.auth.getClaims(),
     supabase
       .from("groups")
       .select("id, name, icon, created_at, group_members(profiles(name))")
@@ -23,8 +23,9 @@ export async function listMyGroups(): Promise<GroupSummary[]> {
   ]);
   if (groups.error) throw groups.error;
 
-  const nets = user
-    ? await supabase.from("group_balances").select("group_id, net_paise").eq("user_id", user.id)
+  const userId = auth?.claims.sub;
+  const nets = userId
+    ? await supabase.from("group_balances").select("group_id, net_paise").eq("user_id", userId)
     : { data: [], error: null };
   if (nets.error) throw nets.error;
   const netOf = new Map(nets.data.map((r) => [r.group_id, r.net_paise ?? 0]));

@@ -5,10 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 /** Current user + profile for server components. Redirects to /login if signed out. */
 export const requireProfile = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // Verified locally from the login token (see lib/supabase/middleware.ts), no Auth round trip.
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims.sub) redirect("/login");
+  const user = { id: data.claims.sub, email: data.claims.email as string | undefined };
 
   const { data: profile } = await supabase
     .from("profiles")

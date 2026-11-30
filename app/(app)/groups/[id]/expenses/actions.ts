@@ -18,6 +18,8 @@ export type ExpenseDraft = {
   spentAt: string; // YYYY-MM-DD
   note: string;
   receiptPath: string | null;
+  /** Editing: the receipt the expense had when the form opened (skips re-attaching it unchanged). */
+  originalReceiptPath?: string | null;
   /** Set on new expenses; the server ignores repeats with the same id (safe retries, offline sync). */
   clientId?: string;
 };
@@ -61,10 +63,8 @@ async function writeExpense(d: ExpenseDraft): Promise<{ error: string; authExpir
   };
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "You've been signed out. Sign in again to save this.", authExpired: true };
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims.sub) return { error: "You've been signed out. Sign in again to save this.", authExpired: true };
   let expenseId = d.expenseId;
   if (expenseId) {
     const { error } = await supabase.rpc("update_expense", { p_expense: expenseId, ...common });
@@ -80,7 +80,10 @@ async function writeExpense(d: ExpenseDraft): Promise<{ error: string; authExpir
   }
 
   // Receipt is attached separately (the file was uploaded straight to storage by the browser).
-  // null removes it. Generated types mark p_path as string, but the SQL function accepts null.
+  // null removes it. Skipped when nothing changed (saves a round trip on most saves).
+  const receiptChanged = d.expenseId ? d.receiptPath !== (d.originalReceiptPath ?? null) : d.receiptPath !== null;
+  if (!receiptChanged) return { id: expenseId! };
+  // Generated types mark p_path as string, but the SQL function accepts null.
   const { error: receiptError } = await supabase.rpc("set_expense_receipt", {
     p_expense: expenseId!,
     p_path: d.receiptPath as string,

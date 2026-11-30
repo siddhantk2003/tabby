@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { subscribeAuthed } from "@/lib/supabase/realtime";
+import { debounce, subscribeAuthed } from "@/lib/supabase/realtime";
 
 /**
  * Refresh when anything happens in my groups. Every change (expense, payment, join/leave)
@@ -10,14 +10,17 @@ import { subscribeAuthed } from "@/lib/supabase/realtime";
  */
 export function LiveOverview() {
   const router = useRouter();
-  useEffect(
-    () =>
-      subscribeAuthed((supabase) =>
-        supabase
-          .channel("my-activity")
-          .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity" }, () => router.refresh()),
-      ),
-    [router],
-  );
+  useEffect(() => {
+    const refresh = debounce(() => router.refresh());
+    const unsubscribe = subscribeAuthed((supabase) =>
+      supabase
+        .channel("my-activity")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity" }, refresh),
+    );
+    return () => {
+      refresh.cancel();
+      unsubscribe();
+    };
+  }, [router]);
   return null;
 }

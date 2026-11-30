@@ -38,6 +38,7 @@ Full architecture, data model, routes and milestones are in **[PLAN.md](PLAN.md)
 - Schema changes only via `supabase/migrations/*.sql` (Supabase CLI). Regenerate types into `lib/database.types.ts` after each migration.
 - Server Components read data; Server Actions call RPCs; Client Components handle Realtime and optimistic UI.
 - Supabase clients live in `lib/supabase/{client,server,middleware}.ts`. Data-reading helpers live in `lib/data/`.
+- Server code reads the signed-in user with `auth.getClaims()` (checks the token locally with the project's ES256 keys), not `auth.getUser()` (a network call to Supabase Auth on every request). Realtime-driven `router.refresh()` calls go through `debounce` (`lib/supabase/realtime.ts`).
 - Realtime: always subscribe via `subscribeAuthed` (`lib/supabase/realtime.ts`). A plain `.channel().subscribe()` can connect as `anon`, and RLS then silently drops every event.
 - RLS changes need a pgTAP test in `supabase/tests/` (act as users via `request.jwt.claims`).
 - Pure logic (`money`, `split`, `settle`, `expense-math`, `expense-filter`, `summary`, `csv`, `offline-queue`) lives in `lib/` with Vitest tests alongside. Browser code must import pure helpers from these, not from `lib/data/*` (server-only).

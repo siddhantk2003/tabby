@@ -178,6 +178,7 @@ export function ExpenseForm({
       spentAt,
       note,
       receiptPath,
+      originalReceiptPath: initial?.receiptPath ?? null,
       clientId,
     };
     startTransition(async () => {

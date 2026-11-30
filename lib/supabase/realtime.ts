@@ -26,3 +26,16 @@ export function subscribeAuthed(
     if (channel) supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Collapse a burst of change events (one per row, e.g. "Pay all") into one call, so the page
+ * re-renders once instead of once per row.
+ */
+export function debounce(fn: () => void, ms = 300): (() => void) & { cancel: () => void } {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const run = () => {
+    clearTimeout(t);
+    t = setTimeout(fn, ms);
+  };
+  return Object.assign(run, { cancel: () => clearTimeout(t) });
+}
