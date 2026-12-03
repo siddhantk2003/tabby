@@ -7,7 +7,7 @@ import { getGroup } from "@/lib/data/groups";
 import { EditGroupForm } from "./edit-group-form";
 import { DeleteGroupButton } from "./delete-group-button";
 
-export const metadata = { title: "Edit group · tabby" };
+export const metadata = { title: "Edit group · splityy" };
 
 export default async function EditGroupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

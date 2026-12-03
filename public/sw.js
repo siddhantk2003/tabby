@@ -1,4 +1,4 @@
-/* tabby service worker: lets recently opened pages work without signal.
+/* splityy service worker: lets recently opened pages work without signal.
  *
  *  - /_next/static/* and icons: cache-first (file names change when content changes)
  *  - page navigations: network-first; a copy of each successful page is kept, and served

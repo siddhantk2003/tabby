@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "tabby: split trip expenses",
-    short_name: "tabby",
+    name: "splityy: split trip expenses",
+    short_name: "splityy",
     description: "Your money, minus the drama. Split trip expenses with friends.",
     start_url: "/",
     scope: "/",

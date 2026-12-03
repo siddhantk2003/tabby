@@ -54,7 +54,7 @@ export default async function JoinPage({
           </>
         )}
         <Link href="/" className="mt-6 inline-block text-sm text-muted hover:text-fg">
-          Go to tabby
+          Go to splityy
         </Link>
       </div>
     </main>

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens from the Framer "tabby" design. Use these via Tailwind
+/* Design tokens from the Framer "tabby" design (the app was renamed splityy; the Framer project kept its name). Use these via Tailwind
    (bg-surface, text-muted, bg-accent, …); never hardcode hex in components. */
 @theme {
   --color-bg: #111111;

@@ -1,12 +1,12 @@
 import { LegalPage } from "@/components/legal-page";
 
-export const metadata = { title: "Privacy policy · tabby" };
+export const metadata = { title: "Privacy policy · splityy" };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy" updated="29 November 2026">
       <p>
-        tabby helps friends split trip and outing expenses. This page explains what we store, why, and who can see it.
+        splityy helps friends split trip and outing expenses. This page explains what we store, why, and who can see it.
       </p>
       <section>
         <h2>What we store</h2>
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <h2>Where it&apos;s kept</h2>
         <p>
           Data is stored with Supabase (servers in Mumbai, India) and the app is served by Vercel. Both only process it
-          to run tabby. The app may keep a copy of pages and unsent expenses on your phone so it works offline.
+          to run splityy. The app may keep a copy of pages and unsent expenses on your phone so it works offline.
         </p>
       </section>
       <section>

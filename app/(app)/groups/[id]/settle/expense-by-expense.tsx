@@ -155,7 +155,7 @@ function OwePair({
               upiId={other.upiId}
               payeeName={other.name}
               amountPaise={toPayTotal}
-              note={`tabby: ${groupName}`}
+              note={`splityy: ${groupName}`}
               label={`Pay all ${formatPaise(toPayTotal)}`}
               onMarkPaid={() => setSharesPaid(groupId, toPay.map((i) => ({ expenseId: i.expenseId, userId: i.from })))}
             />
@@ -192,7 +192,7 @@ function ShareLine({ item, other, groupId, payable }: { item: ShareDebt; other: 
           upiId={other.upiId}
           payeeName={other.name}
           amountPaise={item.amountPaise}
-          note={`tabby: ${item.title}`}
+          note={`splityy: ${item.title}`}
           onMarkPaid={() => setSharePaid(groupId, item.expenseId, item.from, true)}
         />
       )}

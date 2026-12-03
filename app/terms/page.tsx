@@ -1,16 +1,16 @@
 import { LegalPage } from "@/components/legal-page";
 
-export const metadata = { title: "Terms · tabby" };
+export const metadata = { title: "Terms · splityy" };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of service" updated="29 November 2026">
-      <p>By using tabby you agree to these terms.</p>
+      <p>By using splityy you agree to these terms.</p>
       <section>
-        <h2>What tabby does</h2>
+        <h2>What splityy does</h2>
         <p>
-          tabby keeps track of shared expenses and who owes whom. It doesn&apos;t move money: payments happen in your own
-          UPI app, and you record them in tabby yourself.
+          splityy keeps track of shared expenses and who owes whom. It doesn&apos;t move money: payments happen in your own
+          UPI app, and you record them in splityy yourself.
         </p>
       </section>
       <section>
@@ -24,7 +24,7 @@ export default function TermsPage() {
       <section>
         <h2>No guarantees</h2>
         <p>
-          tabby is provided as is. We do our best to keep balances correct and the app available, but please check
+          splityy is provided as is. We do our best to keep balances correct and the app available, but please check
           amounts before you pay. We aren&apos;t responsible for payments made outside the app or disputes between
           friends.
         </p>

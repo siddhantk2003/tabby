@@ -67,7 +67,7 @@ export function TransferRow({
               upiId={to.upiId}
               payeeName={to.name}
               amountPaise={amountPaise}
-              note={`tabby: ${groupName}`}
+              note={`splityy: ${groupName}`}
               onMarkPaid={() =>
                 recordSettlement({ groupId, from: from.id, to: to.id, amount: paiseToInput(amountPaise) })
               }

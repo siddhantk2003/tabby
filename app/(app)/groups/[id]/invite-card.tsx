@@ -28,7 +28,7 @@ export function InviteCard({
 
   async function share() {
     if (navigator.share) {
-      await navigator.share({ title: `Join ${groupName} on tabby`, url }).catch(() => {});
+      await navigator.share({ title: `Join ${groupName} on splityy`, url }).catch(() => {});
     } else {
       await copy();
     }

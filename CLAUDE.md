@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-tabby is a Splitwise-style web app for splitting trip and outing expenses among friends.
+splityy (formerly tabby) is a Splitwise-style web app for splitting trip and outing expenses among friends.
 Full architecture, data model, routes and milestones are in **PLAN.md** (local only, not committed). Read it before starting a feature and keep it updated when decisions change.
 
 ## Stack
@@ -37,6 +37,7 @@ Full architecture, data model, routes and milestones are in **PLAN.md** (local o
 ## Conventions
 - Schema changes only via `supabase/migrations/*.sql` (Supabase CLI). Regenerate types into `lib/database.types.ts` after each migration.
 - Server Components read data; Server Actions call RPCs; Client Components handle Realtime and optimistic UI.
+- **Name**: user-facing text says "splityy" (lowercase). Internal identifiers keep "tabby" on purpose: localStorage/sessionStorage keys (`tabby:offline-expenses` etc.), service-worker cache names, CSS class names, the `tabby.removed_by` Postgres setting and `supabase/config.toml` `project_id`. Renaming storage keys would strand expenses queued offline on people's phones, and renaming `project_id` would give local Supabase fresh, empty Docker volumes.
 - Supabase clients live in `lib/supabase/{client,server,middleware}.ts`. Data-reading helpers live in `lib/data/`.
 - Server code reads the signed-in user with `auth.getClaims()` (checks the token locally with the project's ES256 keys), not `auth.getUser()` (a network call to Supabase Auth on every request). Live pages use `useLiveRefresh` (`lib/use-live-refresh.ts`): debounced refresh on change events, plus a catch-up refresh on returning to the app, coming back online, or the channel rejoining (phones drop the socket in the background and missed events are never replayed).
 - Realtime: always subscribe via `subscribeAuthed` (`lib/supabase/realtime.ts`). A plain `.channel().subscribe()` can connect as `anon`, and RLS then silently drops every event.
@@ -54,9 +55,9 @@ Full architecture, data model, routes and milestones are in **PLAN.md** (local o
   - Test offline behaviour with `npm run build` + the `prod` launch config, then stop the server to simulate no signal.
 
 ## Design
-Follow the Framer project "tabby" (Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.
+Follow the Framer project "tabby" (the app's old name; Overview dashboard): dark UI, charcoal rounded cards, yellow hero balance card, orange primary actions, `+`/`–` signed amounts, friendly copy. Define colors as Tailwind theme tokens; don't hardcode hex values in components. New screens should match this style.
 
-**Logo**: the "split rupee coin" (design export: gold ₹ coin torn in two on a `#2A1E17` tile) + "tabby" wordmark in Fredoka SemiBold. Source of truth is `lib/logo-svg.ts` (the ₹ is a path from Inter Bold, since Fredoka has no ₹). Use `<Logo>` / `<LogoMark>` (`components/logo.tsx`). App icons and iPhone launch screens (`public/splash/*`, listed in `app/layout.tsx` metadata) are generated files: change `lib/logo-svg.ts`, then run `npm run icons` and commit `public/icons/*` and `public/splash/*`. Page transitions show `app/(app)/loading.tsx` (pulsing coin, after 150ms).
+**Logo**: the "split rupee coin" (design export: gold ₹ coin torn in two on a `#2A1E17` tile) + "splityy" wordmark in Fredoka SemiBold, always lowercase. Source of truth is `lib/logo-svg.ts` (the ₹ is a path from Inter Bold, since Fredoka has no ₹). Use `<Logo>` / `<LogoMark>` (`components/logo.tsx`). App icons and iPhone launch screens (`public/splash/*`, listed in `app/layout.tsx` metadata) are generated files: change `lib/logo-svg.ts`, then run `npm run icons` and commit `public/icons/*` and `public/splash/*`. Page transitions show `app/(app)/loading.tsx` (pulsing coin, after 150ms).
 
 **Fonts**: Plus Jakarta Sans (UI) and Fredoka (wordmark only) via `next/font`. Their CSS variables must be on `<html>` (the theme tokens live on `:root`); on `<body>` they silently fall back to the system font.
 

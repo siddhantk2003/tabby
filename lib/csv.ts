@@ -30,7 +30,7 @@ export function buildGroupCsv(input: {
   const who = (id: string) => name.get(id) ?? "Someone";
   const lines: string[] = [];
 
-  lines.push(row([`tabby export: ${input.groupName}`]));
+  lines.push(row([`splityy export: ${input.groupName}`]));
   lines.push("");
   lines.push(row(["Expenses"]));
   lines.push(row(["Date", "Description", "Category", "Paid by", "Amount (INR)", "Split", ...input.people.map((p) => `${p.name}'s share`), "Note"]));

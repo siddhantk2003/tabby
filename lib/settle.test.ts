@@ -50,8 +50,8 @@ describe("suggestTransfers", () => {
 
 describe("upiLink", () => {
   it("builds a UPI deep link with exact rupees", () => {
-    expect(upiLink({ upiId: "riya@okaxis", name: "Riya S", amountPaise: 248328, note: "tabby: Goa trip" })).toBe(
-      "upi://pay?pa=riya%40okaxis&pn=Riya%20S&am=2483.28&cu=INR&tn=tabby%3A%20Goa%20trip",
+    expect(upiLink({ upiId: "riya@okaxis", name: "Riya S", amountPaise: 248328, note: "splityy: Goa trip" })).toBe(
+      "upi://pay?pa=riya%40okaxis&pn=Riya%20S&am=2483.28&cu=INR&tn=splityy%3A%20Goa%20trip",
     );
     expect(upiLink({ upiId: "a@b", name: "A", amountPaise: 5, note: "" })).toContain("am=0.05");
   });

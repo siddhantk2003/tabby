@@ -16,11 +16,11 @@ export function LogoMark({ variant = "lockup", className = "" }: { variant?: Log
   );
 }
 
-/** Coin on its tile + "tabby" wordmark (Fredoka SemiBold), as in the logo design. */
+/** Coin on its tile + "splityy" wordmark (Fredoka SemiBold), as in the logo design. */
 export function Logo({ className = "", size = "md" }: { className?: string; size?: "md" | "lg" }) {
   const lg = size === "lg";
   return (
-    <div className={`flex items-center gap-2.5 ${className}`} aria-label="tabby" role="img">
+    <div className={`flex items-center gap-2.5 ${className}`} aria-label="splityy" role="img">
       <span
         className={`grid place-items-center bg-[var(--color-logo-tile)] ${lg ? "size-12 rounded-[14px]" : "size-9 rounded-[10px]"}`}
       >
@@ -29,7 +29,7 @@ export function Logo({ className = "", size = "md" }: { className?: string; size
       <span
         className={`font-display leading-none font-semibold tracking-[-0.02em] ${lg ? "text-4xl" : "text-[26px]"}`}
       >
-        tabby
+        splityy
       </span>
     </div>
   );

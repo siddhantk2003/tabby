@@ -2,7 +2,7 @@ import Link from "next/link";
 import { WifiOff } from "lucide-react";
 import { Logo } from "@/components/logo";
 
-export const metadata = { title: "Offline · tabby" };
+export const metadata = { title: "Offline · splityy" };
 
 /** Shown when you're offline and open a page this phone hasn't saved yet. */
 export default function OfflinePage() {

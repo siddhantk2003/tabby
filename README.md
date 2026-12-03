@@ -1,10 +1,10 @@
-# tabby
+# splityy
 
 **Your money, minus the drama.** Split trip and outing expenses with friends: who paid, who owes, and the fewest payments to settle up.
 
 **Live:** https://tabby-lovat-rho.vercel.app
 
-tabby is a Splitwise-style web app for small friend groups, made for India. Everything is in rupees, paying back is a UPI tap away, and it keeps working when you lose signal halfway up a mountain. It installs to your home screen like a native app.
+splityy (formerly tabby) is a Splitwise-style web app for small friend groups, made for India. Everything is in rupees, paying back is a UPI tap away, and it keeps working when you lose signal halfway up a mountain. It installs to your home screen like a native app.
 
 ## Features
 
@@ -145,7 +145,7 @@ npm run icons             # regenerate app icons and launch screens
 
 ## Design
 
-The visual design comes from the "tabby" Framer project: a dark UI with charcoal rounded cards, a yellow balance card, orange primary buttons, and signed `+`/`–` amounts. Colors are Tailwind theme tokens in `app/globals.css`.
+The visual design comes from the "tabby" Framer project (the app's old name): a dark UI with charcoal rounded cards, a yellow balance card, orange primary buttons, and signed `+`/`–` amounts. Colors are Tailwind theme tokens in `app/globals.css`.
 
 ## Roadmap
 

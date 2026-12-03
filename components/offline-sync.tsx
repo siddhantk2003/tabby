@@ -164,7 +164,7 @@ export function OfflineSync({ userId, renderedAt }: { userId: string; renderedAt
           </p>
           {iosBrowser && (
             <p className="mt-2 rounded-lg bg-bg/40 px-3 py-2 text-xs">
-              On iPhone, Safari may delete expenses saved on this phone if you don&apos;t open tabby for about a
+              On iPhone, Safari may delete expenses saved on this phone if you don&apos;t open splityy for about a
               week. Open it again when you have signal, or add it to your Home Screen (Share → Add to Home Screen),
               where this doesn&apos;t happen.
             </p>
